@@ -1,0 +1,39 @@
+name: sync-v3-template-library
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-v3-template-library.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download prepared tree
+        run: |
+          curl -L --fail -o /tmp/nvp.zip https://aka.doubaocdn.com/s/Iu2cuoXdfM
+          rm -rf /tmp/nvp && mkdir -p /tmp/nvp
+          unzip -q /tmp/nvp.zip -d /tmp/nvp
+      - name: Mirror prepared tree
+        run: |
+          rsync -a --delete --exclude '.git' --exclude '.github' /tmp/nvp/ ./
+          rm -rf news-video-production/scripts/__pycache__
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/sync-v3-template-library.yml
+          git add -A
+          if git diff --cached --quiet; then
+            echo 'no changes'
+          else
+            git commit -m 'chore: sync v3.0 资讯模板库 and remove legacy themes [skip ci]'
+            git push origin HEAD:main
+          fi
