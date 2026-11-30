@@ -1,6 +1,6 @@
 {
   "library": "资讯模板库",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "updated": "2026-11-30",
   "policy": "所有模板相关操作仅在本目录进行；本索引是选模板的第一入口",
   "source_of_truth": "templates/N0x_*.md 是模板真源；index.json 只做索引与选型，不重复完整坐标",

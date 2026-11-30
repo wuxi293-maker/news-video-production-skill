@@ -15,3 +15,9 @@
   - N04 样片合规，不改。
 - 与旧 T01–T04 无继承关系；旧编号不复用。
 - 资产：每套模板 1 张关键帧 + 1 张安全区参考帧；`frames/overview.jpg` 为四套总览。
+
+## 1.0.1 — 2026-11-30
+
+- `index.json` 的 `source_video` 从 VM 绝对路径改为纯文件名，跨环境不再指向不存在的 `/home/user/...`。
+- `governance` 增加 `source_video_note`：原片留在项目归档，不随 Skill 分发。
+- 模板坐标、样帧、安全区规则不变；`check_template_library.py` 仍通过。
