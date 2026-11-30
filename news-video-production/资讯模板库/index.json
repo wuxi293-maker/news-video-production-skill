@@ -1,6 +1,6 @@
 {
   "library": "资讯模板库",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "updated": "2026-11-30",
   "policy": "所有模板相关操作仅在本目录进行；本索引是选模板的第一入口",
   "source_of_truth": "templates/N0x_*.md 是模板真源；index.json 只做索引与选型，不重复完整坐标",
@@ -50,7 +50,7 @@
     {
       "id": "N02",
       "name": "黑金快讯 · 红问句条",
-      "version": "1.0",
+      "version": "1.1",
       "status": "active",
       "file": "templates/N02_黑金快讯.md",
       "sample": "frames/N02_key.jpg",
@@ -73,12 +73,12 @@
         "#FFE14D"
       ],
       "safe_area_correction": true,
-      "notes": "样片卡底约 1765，超出 bottom 300；复用按 1620 修正"
+      "notes": "1.1：A 方案，标题/封面改为 2 行、top240、64–72px、行高80；问句条424、主画面540不变。样片卡底 1765→1620；旧样片 top150/3行仅作历史参考"
     },
     {
       "id": "N03",
       "name": "深蓝金 · APEC 报道",
-      "version": "1.0",
+      "version": "1.1",
       "status": "active",
       "file": "templates/N03_深蓝金APEC.md",
       "sample": "frames/N03_key.jpg",
@@ -101,19 +101,19 @@
         "#0E2A5A"
       ],
       "safe_area_correction": true,
-      "notes": "样片卡底约 1740，超出 bottom 300；复用按 1620 修正"
+      "notes": "1.1：样片卡底约 1740→规范 1620；主标题 top230→240。旧样片仅作色板/字体/圆角参考"
     },
     {
       "id": "N04",
       "name": "黄牌白卡 · 快讯",
-      "version": "1.0",
+      "version": "1.1",
       "status": "active",
       "file": "templates/N04_黄牌白卡.md",
       "sample": "frames/N04_key.jpg",
       "source_video": "土耳其首个！宁德时代电池维修中心落地伊斯坦布尔_v10.mp4",
       "duration": 9.0,
-      "use_for": "9–12 秒单一事件；开业、落地、签约；标题就是结论",
-      "not_for": "多段落长资讯；需要时间轴的连续报道",
+      "use_for": "9–12 秒单一事件；也可作为多段 3 秒资讯的视觉版式（时长按段数×3 秒）",
+      "not_for": "需要时间轴/多图连续叙事的报道；需要读长原文的段落",
       "layout": {
         "title_align": "center",
         "media": "rounded_frame",
@@ -128,8 +128,8 @@
         "#FFFFFF",
         "#E53A40"
       ],
-      "safe_area_correction": false,
-      "notes": "样片卡底 1560，已满足 bottom 300"
+      "safe_area_correction": true,
+      "notes": "样片为 9 秒旧版：标题牌 top112→240、副标题282→376、主画面460×860→560×760、封面120→240；多段3秒时一段一镜"
     }
   ]
 }
