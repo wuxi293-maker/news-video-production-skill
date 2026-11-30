@@ -37,7 +37,13 @@
         "timeline": true,
         "data_column": true
       },
-      "palette": ["#00131A", "#0B1B33", "#FFC303", "#F4F1E6", "#B4E23C"],
+      "palette": [
+        "#00131A",
+        "#0B1B33",
+        "#FFC303",
+        "#F4F1E6",
+        "#B4E23C"
+      ],
       "safe_area_correction": true,
       "notes": "样片右侧数据实测约 x=998，复用时数据列右界必须收到 960 内"
     },
@@ -59,7 +65,13 @@
         "timeline": false,
         "data_column": false
       },
-      "palette": ["#05080A", "#FFD500", "#CF242A", "#FFFFFF", "#FFE14D"],
+      "palette": [
+        "#05080A",
+        "#FFD500",
+        "#CF242A",
+        "#FFFFFF",
+        "#FFE14D"
+      ],
       "safe_area_correction": true,
       "notes": "样片卡底约 1765，超出 bottom 300；复用按 1620 修正"
     },
@@ -81,7 +93,13 @@
         "timeline": false,
         "data_column": false
       },
-      "palette": ["#050A18", "#FFC21A", "#FFFFFF", "#D0021B", "#0E2A5A"],
+      "palette": [
+        "#050A18",
+        "#FFC21A",
+        "#FFFFFF",
+        "#D0021B",
+        "#0E2A5A"
+      ],
       "safe_area_correction": true,
       "notes": "样片卡底约 1740，超出 bottom 300；复用按 1620 修正"
     },
@@ -103,7 +121,13 @@
         "timeline": false,
         "data_column": false
       },
-      "palette": ["#0B2A5B", "#1E4E8C", "#FECB02", "#FFFFFF", "#E53A40"],
+      "palette": [
+        "#0B2A5B",
+        "#1E4E8C",
+        "#FECB02",
+        "#FFFFFF",
+        "#E53A40"
+      ],
       "safe_area_correction": false,
       "notes": "样片卡底 1560，已满足 bottom 300"
     }
