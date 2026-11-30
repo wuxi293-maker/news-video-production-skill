@@ -39,8 +39,10 @@ project/
 
 ## 2. 帧数与镜头
 
+**资讯片固定 3 秒/镜**：`durationInFrames = shots.length * 90`。不要写 `start/duration`，也不要把单镜拉长/缩短；要改总时长只能增删镜头。
+
 ```tsx
-// Root.tsx
+// Root.tsx：总帧数 = 镜头数 × 90
 import { Composition } from "remotion";
 import { NewsVideo } from "./NewsVideo";
 import { shots } from "./data";
@@ -49,7 +51,7 @@ export const Root = () => (
   <Composition
     id="NewsVideo"
     component={NewsVideo}
-    durationInFrames={shots.length * 90} // 每镜 3 秒 = 90 帧
+    durationInFrames={shots.length * 90}
     fps={30}
     width={1080}
     height={1920}
@@ -59,7 +61,7 @@ export const Root = () => (
 ```
 
 ```tsx
-// NewsVideo.tsx（示意；FixedTitle/FixedLowerTitle/InfoCard/Shot 需自行实现）
+// NewsVideo.tsx：第 i 镜从 i*90 开始，持续 90 帧
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 
 export const NewsVideo = ({ shots }) => {
@@ -74,16 +76,15 @@ export const NewsVideo = ({ shots }) => {
         </Sequence>
       ))}
       <FixedTitle />
-      <FixedLowerTitle />
       <InfoCard shot={shots[current]} />
     </AbsoluteFill>
   );
 };
 ```
 
-- `durationInFrames` 必须是 `shots.length * 90`（资讯模板）；口播/访谈按实际语音帧数。
-- 每镜 `Sequence` 的 `from` 必须是 `i*90`（资讯模板）；口播按语音切点排，不强制 90 帧。
-- 资讯模板总时长改不了单镜；只能增删 `shots`；口播按语音节奏增删/裁切。
+- 3 秒 = 90 帧；3 镜 270 帧（9 秒）、5 镜 450 帧（15 秒）。
+- 开头封面冻结帧另计，例如 3 帧 → 总帧数 `N×90 + 3`；用 `--no-duration-check` 复核其余规格。
+- 段间转场在段内做，不改变硬切点；需要章节转场时单独加，不占用下一段时长。
 
 ## 3. 固定标题与卡片
 
@@ -97,9 +98,12 @@ export const NewsVideo = ({ shots }) => {
 </AbsoluteFill>
 ```
 
-- 主标题与下方标题都左对齐、加粗、固定。
-- 每镜只替换 `InfoCard` 的正文与重点词。
-- 字幕圆角底板常驻；卡片无描边；时间轴放在卡片内。
+- 大标题只用脚本标题，按所选模板左对齐或居中、加粗、全片固定。
+- 每镜只替换 `InfoCard` 的正文与重点词；卡片 headline 可随段变化。
+- 字幕/信息卡圆角底板常驻；卡片无描边；时间轴只在模板规定时使用（N01 在卡内）。
+- **模板常量**：从 `资讯模板库/templates/N0x_*.md` 抄色板、字号、坐标到 `src/layout.ts`；不在组件里散落魔数。
+- **安全区常量**：`TITLE_TOP = 240`、`CARD_BOTTOM = 300`、`LEFT = 56`、`RIGHT_SAFE = 120`（关键文字右边界 `1080 - 120 = 960`）。
+- 安全区常量放在 `src/layout.ts`，不要在每个组件里重复写死；卡底一律按 `bottom 300` 计算。模板坐标若与安全区冲突，以安全区为准并回到模板库修正 spec。
 
 ## 4. 素材与转场
 
@@ -119,7 +123,7 @@ export const NewsVideo = ({ shots }) => {
 />
 ```
 
-交叉淡入：在每镜开头 4–8 帧做透明度过渡，不改变 90 帧切点。
+交叉淡入：在每镜开头 4–8 帧做透明度过渡，不改变分镜的硬切点。
 
 ```tsx
 import { interpolate } from "remotion";
@@ -133,17 +137,19 @@ const fade = interpolate(localFrame, [0, 6], [0, 1], {
 
 轻微放大：`interpolate(localFrame, [0, 90], [1.0, 1.06])`。
 
-## 5. 实拍视频运动插帧
+## 5. 实拍视频转 30fps CFR（不做运动插帧）
 
-进 Remotion 前，把 24/25fps 实拍统一转 30fps：
+进 Remotion 前，把 24/25fps 实拍统一转 30fps；用 `setpts` 对齐源帧，不做 `minterpolate`：
 
 ```bash
 ffmpeg -y -i input.mp4 \
-  -vf "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1" \
-  -c:v libx264 -crf 16 -preset medium -an output_30fps.mp4
+  -vf "setpts=PTS/1.0,fps=30" \
+  -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p -an output_30fps.mp4
 ```
 
-检查：快速运动处不出现鬼影/撕裂；有严重伪影时降低 `mi_mode` 或换素材。
+- 24fps 素材可用 `setpts=PTS*(30/24),fps=30`；避免直接 `fps=30` 造成周期性快慢帧。
+- 检查快速运动处无鬼影/撕裂；有严重问题就换素材，不要靠插帧掩盖。
+- 成片必须是 CFR 30fps；交付前用 ffprobe 复核 `avg_frame_rate=30/1`。
 
 ## 6. 声音
 
@@ -169,23 +175,31 @@ BGM 与音效直接用 Remotion `Audio`，避免二次混音：
 
 ```bash
 npx remotion render src/index.ts NewsVideo out/master.mp4 \
-  --codec=h264 --crf=16 --pixel-format=yuv420p --concurrency=1
+  --codec=h264 --crf=16 --pixel-format=yuv420p --concurrency=2 --muted
 ```
 
-再用 FFmpeg 封装成 12Mbps：
+再封装成 12Mbps 母版（音频用已确认的最终音轨）：
 
 ```bash
-ffmpeg -y -i out/master.mp4 \
-  -c:v libx264 -preset medium \
-  -b:v 12M -minrate 12M -maxrate 12M -bufsize 24M \
-  -x264-params "nal-hrd=cbr:force-cfr=1" \
-  -pix_fmt yuv420p -c:a aac -b:a 192k \
-  -movflags +faststart out/final.mp4
+ffmpeg -y -i out/master.mp4 -i out/audio_final.m4a \
+  -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k \
+  -shortest -movflags +faststart out/final.mp4
 ```
 
-- `--concurrency=1` 降低内存峰值，避免单帧泛白/崩溃。
-- 如果 Chromium 报错，先运行 `npx remotion browser ensure`。
-- 抽一帧封面：`npx remotion still src/index.ts NewsVideo out/cover.png --frame=0`。
+如果母版码率不足 12Mbps，做 2-pass：
+
+```bash
+ffmpeg -y -i out/master.mp4 -c:v libx264 -preset medium \
+  -b:v 12000k -maxrate 13000k -bufsize 24000k -pix_fmt yuv420p \
+  -pass 1 -passlogfile /tmp/news-pass -an -f mp4 /dev/null
+ffmpeg -y -i out/master.mp4 -c:v libx264 -preset medium \
+  -b:v 12000k -maxrate 13000k -bufsize 24000k -pix_fmt yuv420p \
+  -pass 2 -passlogfile /tmp/news-pass -an -movflags +faststart out/video_12m.mp4
+```
+
+- 目标 12Mbps，实测视频码率 **≥11.0Mbps**；10.5Mbps 不算达标。
+- `--concurrency=1` 或 `2` 降低内存峰值，避免单帧泛白/崩溃。
+- 封面不能用带信息卡的 9:16 帧直接裁 0–1440；用 `--frame` 渲染一个隐藏卡片的帧，再裁 1080×1440。
 
 ## 8. 字体与授权
 

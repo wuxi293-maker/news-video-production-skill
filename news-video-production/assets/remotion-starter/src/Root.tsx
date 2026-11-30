@@ -5,11 +5,13 @@ import type { NewsVideoProps } from "./types";
 
 const props = data as NewsVideoProps;
 
+const durationInFrames = props.shots.length * 90;
+
 export const Root = () => (
   <Composition
     id="NewsVideo"
     component={NewsVideo}
-    durationInFrames={props.shots.length * 90}
+    durationInFrames={durationInFrames}
     fps={30}
     width={1080}
     height={1920}

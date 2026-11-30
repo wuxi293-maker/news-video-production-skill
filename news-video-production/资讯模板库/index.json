@@ -1,0 +1,110 @@
+{
+  "library": "资讯模板库",
+  "version": "1.0.0",
+  "updated": "2026-11-30",
+  "policy": "所有模板相关操作仅在本目录进行；本索引是选模板的第一入口",
+  "source_of_truth": "templates/N0x_*.md 是模板真源；index.json 只做索引与选型，不重复完整坐标",
+  "governance": {
+    "only_source": true,
+    "id_pattern": "^N\\d{2}$",
+    "spec_dir": "templates",
+    "frame_dir": "frames",
+    "forbidden_paths": [
+      "assets/theme-kit",
+      "references/theme-system.md",
+      "references/audit-2026-11-27.md"
+    ],
+    "validator": "scripts/check_template_library.py",
+    "boundary": "只放模板规范、索引、样帧与变更记录；不放成片、项目脚本、BGM、字体或 Remotion 工程"
+  },
+  "templates": [
+    {
+      "id": "N01",
+      "name": "深蓝蓝图 · Field Note",
+      "version": "1.0",
+      "status": "active",
+      "file": "templates/N01_深蓝蓝图.md",
+      "sample": "frames/N01_key.jpg",
+      "source_video": "/home/user/Doubao/chats/38455869952911874/20261126_01_bauma_green_giant/01｜亚洲最强工程机械展登陆上海，宁王变身“绿巨人”_v3.mp4",
+      "duration": 34.0,
+      "use_for": "展会、工程机械、现场证据、数据型资讯；一条片讲 4–6 个尺度",
+      "not_for": "9 秒级单一快讯；没有现场大图的纯公告",
+      "layout": {
+        "title_align": "left",
+        "media": "full_bleed",
+        "card": "bottom_full",
+        "timeline": true,
+        "data_column": true
+      },
+      "palette": ["#00131A", "#0B1B33", "#FFC303", "#F4F1E6", "#B4E23C"],
+      "safe_area_correction": true,
+      "notes": "样片右侧数据实测约 x=998，复用时数据列右界必须收到 960 内"
+    },
+    {
+      "id": "N02",
+      "name": "黑金快讯 · 红问句条",
+      "version": "1.0",
+      "status": "active",
+      "file": "templates/N02_黑金快讯.md",
+      "sample": "frames/N02_key.jpg",
+      "source_video": "/home/user/Doubao/chats/38455869952911874/07｜北汽冲刺百万辆、华为引望入局、吉利拟入股蔚来，换电合作圈为何持续扩容？_v4.mp4",
+      "duration": 12.0,
+      "use_for": "三条并列信息 + 一句设问；政策、合作、签约类快讯",
+      "not_for": "需要展示大量截图/时间轴的长资讯",
+      "layout": {
+        "title_align": "center",
+        "media": "band",
+        "card": "bottom_centered",
+        "timeline": false,
+        "data_column": false
+      },
+      "palette": ["#05080A", "#FFD500", "#CF242A", "#FFFFFF", "#FFE14D"],
+      "safe_area_correction": true,
+      "notes": "样片卡底约 1765，超出 bottom 300；复用按 1620 修正"
+    },
+    {
+      "id": "N03",
+      "name": "深蓝金 · APEC 报道",
+      "version": "1.0",
+      "status": "active",
+      "file": "templates/N03_深蓝金APEC.md",
+      "sample": "frames/N03_key.jpg",
+      "source_video": "/home/user/Doubao/chats/38455869952911874/06｜宁王稍有波动，全世界都会受影响_v4.mp4",
+      "duration": 24.0,
+      "use_for": "会议、外媒报道、截图+中文翻译、带品牌标识的活动",
+      "not_for": "没有官方标识授权的商业仿制；纯产品种草",
+      "layout": {
+        "title_align": "left",
+        "media": "rounded_frame",
+        "card": "bottom_centered",
+        "timeline": false,
+        "data_column": false
+      },
+      "palette": ["#050A18", "#FFC21A", "#FFFFFF", "#D0021B", "#0E2A5A"],
+      "safe_area_correction": true,
+      "notes": "样片卡底约 1740，超出 bottom 300；复用按 1620 修正"
+    },
+    {
+      "id": "N04",
+      "name": "黄牌白卡 · 快讯",
+      "version": "1.0",
+      "status": "active",
+      "file": "templates/N04_黄牌白卡.md",
+      "sample": "frames/N04_key.jpg",
+      "source_video": "/home/user/Doubao/chats/38455869952911874/土耳其首个！宁德时代电池维修中心落地伊斯坦布尔_v10.mp4",
+      "duration": 9.0,
+      "use_for": "9–12 秒单一事件；开业、落地、签约；标题就是结论",
+      "not_for": "多段落长资讯；需要时间轴的连续报道",
+      "layout": {
+        "title_align": "center",
+        "media": "rounded_frame",
+        "card": "bottom_centered",
+        "timeline": false,
+        "data_column": false
+      },
+      "palette": ["#0B2A5B", "#1E4E8C", "#FECB02", "#FFFFFF", "#E53A40"],
+      "safe_area_correction": false,
+      "notes": "样片卡底 1560，已满足 bottom 300"
+    }
+  ]
+}

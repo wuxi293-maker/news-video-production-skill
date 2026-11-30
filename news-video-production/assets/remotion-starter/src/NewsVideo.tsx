@@ -10,54 +10,25 @@ import {
 } from "remotion";
 import type { NewsVideoProps, Shot } from "./types";
 
-const SHOT_FRAMES = 90;
+const DEFAULT_SHOT_FRAMES = 90;
 
 const MainTitle = ({ text }: { text: string }) => (
   <div
     style={{
       position: "absolute",
-      top: 150,
-      left: 80,
-      width: 920,
+      top: 240,
+      left: 86,
+      width: 914,
       color: "#ffffff",
       fontFamily: "Noto Sans CJK SC, Source Han Sans SC, sans-serif",
-      fontSize: 64,
-      fontWeight: 800,
-      lineHeight: 1.18,
+      fontSize: 76,
+      fontWeight: 900,
+      lineHeight: 1.12,
       textAlign: "left",
       textShadow: "0 4px 24px rgba(0,0,0,.45)",
     }}
   >
     {text}
-  </div>
-);
-
-const LowerTitle = ({ text }: { text: string }) => (
-  <div
-    style={{
-      position: "absolute",
-      left: 56,
-      right: 56,
-      bottom: 380,
-      display: "flex",
-      justifyContent: "flex-start",
-    }}
-  >
-    <div
-      style={{
-        background: "rgba(0,0,0,.62)",
-        borderRadius: 22,
-        padding: "14px 24px",
-        color: "#ffffff",
-        fontFamily: "Noto Sans CJK SC, Source Han Sans SC, sans-serif",
-        fontSize: 52,
-        fontWeight: 700,
-        lineHeight: 1.25,
-        textAlign: "left",
-      }}
-    >
-      {text}
-    </div>
   </div>
 );
 
@@ -67,10 +38,10 @@ const InfoCard = ({ shot }: { shot: Shot }) => (
       position: "absolute",
       left: 56,
       right: 56,
-      bottom: 40,
+      bottom: 300,
       background: "#ffffff",
       borderRadius: 26,
-      padding: "24px 28px",
+      padding: "24px 64px 24px 28px",
       boxShadow: "0 10px 30px rgba(0,0,0,.18)",
     }}
   >
@@ -78,9 +49,9 @@ const InfoCard = ({ shot }: { shot: Shot }) => (
       style={{
         color: "#0b1220",
         fontFamily: "Noto Sans CJK SC, Source Han Sans SC, sans-serif",
-        fontSize: 48,
-        fontWeight: 700,
-        lineHeight: 1.25,
+        fontSize: 44,
+        fontWeight: 900,
+        lineHeight: 1.2,
         textAlign: "left",
       }}
     >
@@ -91,8 +62,8 @@ const InfoCard = ({ shot }: { shot: Shot }) => (
         marginTop: 10,
         color: "#334155",
         fontFamily: "Noto Sans CJK SC, Source Han Sans SC, sans-serif",
-        fontSize: 36,
-        lineHeight: 1.3,
+        fontSize: 28,
+        lineHeight: 1.32,
         textAlign: "left",
       }}
     >
@@ -104,7 +75,7 @@ const InfoCard = ({ shot }: { shot: Shot }) => (
         style={{
           color: "#64748b",
           fontFamily: "Noto Sans CJK SC, Source Han Sans SC, sans-serif",
-          fontSize: 24,
+          fontSize: 22,
         }}
       >
         {shot.source ?? "来源"}
@@ -119,7 +90,7 @@ const ShotLayer = ({ shot }: { shot: Shot }) => {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const scale = interpolate(frame, [0, SHOT_FRAMES], [1.0, 1.06]);
+  const scale = interpolate(frame, [0, DEFAULT_SHOT_FRAMES], [1.0, 1.06]);
 
   return (
     <AbsoluteFill style={{ opacity }}>
@@ -148,17 +119,16 @@ const ShotLayer = ({ shot }: { shot: Shot }) => {
 
 export const NewsVideo = ({ title, shots }: NewsVideoProps) => {
   const frame = useCurrentFrame();
-  const current = Math.min(Math.floor(frame / SHOT_FRAMES), shots.length - 1);
+  const current = Math.min(Math.floor(frame / DEFAULT_SHOT_FRAMES), shots.length - 1);
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#05070c" }}>
       {shots.map((shot, index) => (
-        <Sequence key={index} from={index * SHOT_FRAMES} durationInFrames={SHOT_FRAMES}>
+        <Sequence key={index} from={index * DEFAULT_SHOT_FRAMES} durationInFrames={DEFAULT_SHOT_FRAMES}>
           <ShotLayer shot={shot} />
         </Sequence>
       ))}
       <MainTitle text={title} />
-      <LowerTitle text={title} />
       <InfoCard shot={shots[current]} />
       <Audio src={staticFile("bgm.wav")} volume={0.2} />
     </AbsoluteFill>

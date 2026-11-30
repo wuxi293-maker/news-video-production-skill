@@ -14,5 +14,5 @@
     <circle cx="700" cy="1680" r="18"/><circle cx="780" cy="1680" r="18"/><circle cx="860" cy="1680" r="18"/>
   </g>
   <text x="80" y="1700" fill="#ffedd5" font-family="Noto Sans CJK SC, Source Han Sans SC, sans-serif" font-size="54" font-weight="700">示例素材 2</text>
-  <text x="80" y="1772" fill="#fdba74" font-family="Noto Sans CJK SC, Source Han Sans SC, sans-serif" font-size="32">切换时加交叉淡入，不改变 3 秒切点</text>
+  <text x="80" y="1772" fill="#fdba74" font-family="Noto Sans CJK SC, Source Han Sans SC, sans-serif" font-size="32">切换时加交叉淡入，不改变分镜硬切点</text>
 </svg>

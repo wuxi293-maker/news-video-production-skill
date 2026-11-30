@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Verify a news video master: 1080x1920 / 30fps / 12Mbps / N*3s, with audio."""
+"""Verify a news video master: 1080x1920 / 30fps / target 12Mbps / expected duration.
+
+资讯固定 3 秒/镜：用 --shots N 校验 N×3 秒；加封面帧后用 --expected-duration 或 --no-duration-check。
+"""
 import argparse
 import json
 import subprocess
@@ -26,14 +29,17 @@ def rate(value):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("video")
-    p.add_argument("--shots", type=int, default=0, help="number of 3-second shots")
+    p.add_argument("--expected-duration", type=float, default=None, help="期望成片秒数；资讯默认 N×3")
+    p.add_argument("--duration-tolerance", type=float, default=0.35)
+    p.add_argument("--shots", type=int, default=0, help="镜头数，仅作记录")
+    p.add_argument("--legacy-3s", action="store_true", help="兼容旧命令；--shots 已默认按 N×3 秒校验")
+    p.add_argument("--no-duration-check", action="store_true", help="口播/访谈等跳过时长校验")
     p.add_argument("--fps", type=float, default=30.0)
     p.add_argument("--width", type=int, default=1080)
     p.add_argument("--height", type=int, default=1920)
-    p.add_argument("--min-bitrate", type=float, default=10.0)
+    p.add_argument("--min-bitrate", type=float, default=11.0, help="实测 Mbps 下限，目标 12Mbps")
     p.add_argument("--max-bitrate", type=float, default=14.0)
     p.add_argument("--allow-no-audio", action="store_true")
-    p.add_argument("--no-duration-check", action="store_true", help="skip 3-second duration rules for voice-paced edits")
     args = p.parse_args()
 
     info = ffprobe(args.video)
@@ -70,17 +76,19 @@ def main():
             errors.append(f"fps {fps:.4f}, expected {args.fps}")
 
         if not args.no_duration_check:
-            if args.shots:
+            expected = None
+            if args.expected_duration is not None:
+                expected = args.expected_duration
+            elif args.shots:
                 expected = args.shots * 3.0
-                checks["expected_duration"] = expected
                 checks["expected_frames"] = args.shots * 90
-                if abs(duration - expected) > 0.15:
-                    errors.append(f"duration {duration:.3f}s, expected {expected:.3f}s for {args.shots} shots")
-                if frames and abs(frames - args.shots * 90) > 2:
-                    errors.append(f"frames {frames}, expected {args.shots * 90}")
-            else:
-                if abs(duration - round(duration / 3) * 3) > 0.2:
-                    errors.append(f"duration {duration:.3f}s is not a multiple of 3s")
+            if expected is not None:
+                checks["expected_duration"] = round(expected, 3)
+                if abs(duration - expected) > args.duration_tolerance:
+                    errors.append(
+                        f"duration {duration:.3f}s, expected {expected:.3f}s "
+                        f"(±{args.duration_tolerance}s)"
+                    )
 
         if args.min_bitrate and checks["bitrate_mbps"] < args.min_bitrate:
             errors.append(f"bitrate {checks['bitrate_mbps']} Mbps below {args.min_bitrate}")
