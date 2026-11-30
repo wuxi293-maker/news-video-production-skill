@@ -15,7 +15,8 @@
       "references/audit-2026-11-27.md"
     ],
     "validator": "scripts/check_template_library.py",
-    "boundary": "只放模板规范、索引、样帧与变更记录；不放成片、项目脚本、BGM、字体或 Remotion 工程"
+    "boundary": "只放模板规范、索引、样帧与变更记录；不放成片、项目脚本、BGM、字体或 Remotion 工程",
+    "source_video_note": "source_video 仅是原片文件名，用于追溯版式来源；原片留在项目归档，不随 Skill 分发"
   },
   "templates": [
     {
@@ -25,7 +26,7 @@
       "status": "active",
       "file": "templates/N01_深蓝蓝图.md",
       "sample": "frames/N01_key.jpg",
-      "source_video": "/home/user/Doubao/chats/38455869952911874/20261126_01_bauma_green_giant/01｜亚洲最强工程机械展登陆上海，宁王变身“绿巨人”_v3.mp4",
+      "source_video": "01｜亚洲最强工程机械展登陆上海，宁王变身“绿巨人”_v3.mp4",
       "duration": 34.0,
       "use_for": "展会、工程机械、现场证据、数据型资讯；一条片讲 4–6 个尺度",
       "not_for": "9 秒级单一快讯；没有现场大图的纯公告",
@@ -47,7 +48,7 @@
       "status": "active",
       "file": "templates/N02_黑金快讯.md",
       "sample": "frames/N02_key.jpg",
-      "source_video": "/home/user/Doubao/chats/38455869952911874/07｜北汽冲刺百万辆、华为引望入局、吉利拟入股蔚来，换电合作圈为何持续扩容？_v4.mp4",
+      "source_video": "07｜北汽冲刺百万辆、华为引望入局、吉利拟入股蔚来，换电合作圈为何持续扩容？_v4.mp4",
       "duration": 12.0,
       "use_for": "三条并列信息 + 一句设问；政策、合作、签约类快讯",
       "not_for": "需要展示大量截图/时间轴的长资讯",
@@ -69,7 +70,7 @@
       "status": "active",
       "file": "templates/N03_深蓝金APEC.md",
       "sample": "frames/N03_key.jpg",
-      "source_video": "/home/user/Doubao/chats/38455869952911874/06｜宁王稍有波动，全世界都会受影响_v4.mp4",
+      "source_video": "06｜宁王稍有波动，全世界都会受影响_v4.mp4",
       "duration": 24.0,
       "use_for": "会议、外媒报道、截图+中文翻译、带品牌标识的活动",
       "not_for": "没有官方标识授权的商业仿制；纯产品种草",
@@ -91,7 +92,7 @@
       "status": "active",
       "file": "templates/N04_黄牌白卡.md",
       "sample": "frames/N04_key.jpg",
-      "source_video": "/home/user/Doubao/chats/38455869952911874/土耳其首个！宁德时代电池维修中心落地伊斯坦布尔_v10.mp4",
+      "source_video": "土耳其首个！宁德时代电池维修中心落地伊斯坦布尔_v10.mp4",
       "duration": 9.0,
       "use_for": "9–12 秒单一事件；开业、落地、签约；标题就是结论",
       "not_for": "多段落长资讯；需要时间轴的连续报道",
