@@ -1,0 +1,41 @@
+name: sync-v3.1
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-v3.1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download verified tree
+        run: |
+          curl -L --fail -o /tmp/nvp.zip https://aka.doubaocdn.com/s/Y0iHGolVhs
+          echo 'bff2dc7d454c5b76d2fee6a1dc04f28bc4abd8d46386cf76cfebe5ecba3716da  /tmp/nvp.zip' | sha256sum -c -
+          rm -rf /tmp/nvp && mkdir -p /tmp/nvp
+          unzip -q /tmp/nvp.zip -d /tmp/nvp
+      - name: Mirror prepared tree
+        run: |
+          rsync -a --delete --exclude '.git' --exclude '.github' /tmp/nvp/ ./
+          find news-video-production -type d -name __pycache__ -prune -exec rm -rf {} +
+          find news-video-production -type f -name '*.pyc' -delete
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/sync-v3.1.yml
+          git add -A
+          if git diff --cached --quiet; then
+            echo 'no changes'
+          else
+            git commit -m 'chore: sync v3.1 字体/BGM/N05 and docs [skip ci]'
+            git push origin HEAD:main
+          fi
