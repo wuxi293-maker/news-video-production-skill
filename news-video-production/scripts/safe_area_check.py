@@ -7,8 +7,8 @@
 
 预设：
   general:      top 240 / bottom 300 / left 56 / right 120
-  cover:        top 120 / bottom 80  / left 56 / right 120
-  cover_strict: top 240 / bottom 80  / left 56 / right 120
+  cover:        top 240 / bottom 80  / left 56 / right 120（严格版，默认）
+  cover_legacy: top 120 / bottom 80  / left 56 / right 120（仅旧版封面复核）
 
 注意：这是视觉自检辅助，不是平台官方像素；发布前仍要用抖音预览复核。
 """
@@ -23,7 +23,9 @@ from pathlib import Path
 
 PRESETS = {
     "general": (240, 300, 56, 120),
-    "cover": (120, 80, 56, 120),
+    "n05": (160, 200, 56, 120),
+    "cover": (240, 80, 56, 120),
+    "cover_legacy": (120, 80, 56, 120),
     "cover_strict": (240, 80, 56, 120),
 }
 

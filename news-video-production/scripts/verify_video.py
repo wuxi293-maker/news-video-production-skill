@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Verify a news video master: 1080x1920 / 30fps / target 12Mbps / expected duration.
+"""Legacy lightweight news master checker; prefer qc_video.py + check_shot_timing.py.
 
-资讯固定 3 秒/镜：用 --shots N 校验 N×3 秒；加封面帧后用 --expected-duration 或 --no-duration-check。
+资讯固定 3 秒/段（1 段=1 镜）：用 --shots N 校验 N×3 秒；加封面帧后用 --expected-duration 或 --no-duration-check。
 """
 import argparse
 import json
@@ -31,8 +31,8 @@ def main():
     p.add_argument("video")
     p.add_argument("--expected-duration", type=float, default=None, help="期望成片秒数；资讯默认 N×3")
     p.add_argument("--duration-tolerance", type=float, default=0.35)
-    p.add_argument("--shots", type=int, default=0, help="镜头数，仅作记录")
-    p.add_argument("--legacy-3s", action="store_true", help="兼容旧命令；--shots 已默认按 N×3 秒校验")
+    p.add_argument("--shots", type=int, default=0, help="资讯段数，仅作记录")
+    p.add_argument("--legacy-3s", action="store_true", help="兼容旧命令；--shots 已默认按 N 段×3 秒校验")
     p.add_argument("--no-duration-check", action="store_true", help="口播/访谈等跳过时长校验")
     p.add_argument("--fps", type=float, default=30.0)
     p.add_argument("--width", type=int, default=1080)

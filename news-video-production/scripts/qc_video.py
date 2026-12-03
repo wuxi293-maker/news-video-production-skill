@@ -169,6 +169,7 @@ def main() -> int:
     ap.add_argument("--expected-fps", type=float, default=30.0)
     ap.add_argument("--fps-tolerance", type=float, default=0.08)
     ap.add_argument("--min-video-bitrate", type=int, default=11_000_000, help="0 表示不检查；目标 12Mbps，实测≥11")
+    ap.add_argument("--expected-profile", default=None, help="可选：期望 H.264 profile，如 main；不传则不检查")
     ap.add_argument("--black-duration", type=float, default=0.10, help="黑帧达到该时长即失败")
     ap.add_argument("--freeze-duration", type=float, default=0.50, help="冻结达到该时长即告警")
     ap.add_argument("--fail-on-freeze", action="store_true", help="冻结也作为硬失败")
@@ -246,6 +247,15 @@ def main() -> int:
         if pix and pix != "yuv420p":
             warnings.append(f"像素格式为 {pix}，常见平台更兼容 yuv420p")
 
+        if args.expected_profile:
+            profile = video_stream.get("profile") or ""
+            ok = profile.lower() == args.expected_profile.lower()
+            checks.append(
+                check("video.profile", ok, profile or "<missing>", args.expected_profile)
+            )
+            if not ok:
+                failures.append(f"视频 profile 不是 {args.expected_profile}")
+
         vbit = to_int(video_stream.get("bit_rate"))
         if not vbit and fmt.get("bit_rate"):
             vbit = to_int(fmt.get("bit_rate"))
@@ -276,9 +286,15 @@ def main() -> int:
             check("audio.stream", True, f"{acodec}/{sr}Hz/{ch}ch", detail="存在音频流")
         )
         if sr and sr != 48000:
-            warnings.append(f"音频采样率 {sr}Hz，交付建议 48kHz")
-        if ch and ch != 1 and ch != 2:
-            warnings.append(f"音频声道数 {ch}，常见为 1 或 2")
+            failures.append(f"音频采样率 {sr}Hz，必须为 48kHz")
+            checks.append(check("audio.sample_rate", False, sr, 48000, "BGM/音轨必须统一 48kHz"))
+        elif sr:
+            checks.append(check("audio.sample_rate", True, sr, 48000, "48kHz"))
+        if ch and ch != 2:
+            failures.append(f"音频声道数 {ch}，必须为双声道")
+            checks.append(check("audio.channels", False, ch, 2, "BGM/音轨必须统一双声道"))
+        elif ch:
+            checks.append(check("audio.channels", True, ch, 2, "双声道"))
 
     # 黑帧
     code, log = run(
@@ -296,6 +312,9 @@ def main() -> int:
         ],
         timeout=300,
     )
+    checks.append(check("blackdetect.run", code == 0, code, 0, "ffmpeg blackdetect 执行失败" if code else ""))
+    if code != 0:
+        failures.append("blackdetect 执行失败")
     blacks = parse_black(log)
     bad_blacks = [b for b in blacks if b["duration"] >= args.black_duration]
     checks.append(
@@ -326,6 +345,9 @@ def main() -> int:
         ],
         timeout=300,
     )
+    checks.append(check("freezedetect.run", code == 0, code, 0, "ffmpeg freezedetect 执行失败" if code else "", hard=False))
+    if code != 0:
+        warnings.append("freezedetect 执行失败，冻结检查不可用")
     freezes = parse_freeze(log)
     bad_freezes = [f for f in freezes if f["duration"] >= args.freeze_duration]
     checks.append(
@@ -360,6 +382,9 @@ def main() -> int:
         ],
         timeout=300,
     )
+    checks.append(check("volumedetect.run", code == 0, code, 0, "ffmpeg volumedetect 执行失败" if code else "", hard=False))
+    if code != 0:
+        warnings.append("volumedetect 执行失败，音量检查不可用")
     vol = parse_volume(log)
     mean_ok = vol["mean"] is not None and vol["mean"] >= args.vol_mean_min
     max_ok = vol["max"] is not None and vol["max"] >= args.vol_max_min
@@ -420,7 +445,7 @@ def main() -> int:
         print("\n失败:")
         for f in failures:
             print(f"  - {f}")
-    print("\n注意: 技术检查通过后，仍必须按 references/self-check.md 做五项人工自检。")
+    print("\n注意: 技术检查通过后，仍必须按 references/self-check.md 做完整人工自检。")
     return 0 if passed else 1
 
 

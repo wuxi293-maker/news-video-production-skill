@@ -1,7 +1,7 @@
 {
   "library": "资讯模板库",
-  "version": "1.1.0",
-  "updated": "2026-11-30",
+  "version": "1.2.1",
+  "updated": "2026-12-01",
   "policy": "所有模板相关操作仅在本目录进行；本索引是选模板的第一入口",
   "source_of_truth": "templates/N0x_*.md 是模板真源；index.json 只做索引与选型，不重复完整坐标",
   "governance": {
@@ -130,6 +130,34 @@
       ],
       "safe_area_correction": true,
       "notes": "样片为 9 秒旧版：标题牌 top112→240、副标题282→376、主画面460×860→560×760、封面120→240；多段3秒时一段一镜"
+    },
+    {
+      "id": "N05",
+      "name": "全屏黄牌 · 双胶囊",
+      "version": "1.1",
+      "status": "active",
+      "file": "templates/N05_全屏黄牌.md",
+      "sample": "frames/N05_key.jpg",
+      "source_video": "02｜问界M6有望15万元起，关键在宁德时代巧克力换电_v5.mp4",
+      "duration": 18.0,
+      "use_for": "6段×3秒资讯；全屏实拍/截图证据；换电、新能源、产业快讯；标题结论+底部三行解释",
+      "not_for": "标题超过两行或红副标题超过12字；需要时间轴/长原文逐段读；没有清晰9:16素材",
+      "layout": {
+        "title_align": "center",
+        "media": "full_bleed",
+        "card": "bottom_full",
+        "timeline": false,
+        "data_column": false
+      },
+      "palette": [
+        "#05080A",
+        "#FFD500",
+        "#CF242A",
+        "#101318",
+        "#FFFFFF"
+      ],
+      "safe_area_correction": true,
+      "notes": "N05 1.1：模板专属安全区 override，顶部240→160、底部300→200（各减约1/3）；标题 top160，底卡 968×260、top1460、卡底1720；68px/无白描边；白字右界实测947；仅BGM、0音效。样帧用 v5 素材按 1.1 重排，02 v5 成片未改；本 override 不进入全局 self-check 的 240/300。"
     }
   ]
 }

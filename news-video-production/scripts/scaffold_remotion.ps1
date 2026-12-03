@@ -11,7 +11,7 @@ New-Item -ItemType Directory -Path $Target | Out-Null
 Copy-Item -Path (Join-Path $SkillDir "assets\remotion-starter\*") -Destination $Target -Recurse
 
 Set-Location $Target
-if ($env:SKIP_INSTALL -ne "1") { npm install }
+if ($env:SKIP_INSTALL -ne "1") { npm ci }
 if (Test-Path "scripts\ensure-bgm.mjs") { node scripts\ensure-bgm.mjs }
 if ($env:SKIP_BROWSER -ne "1") { npx remotion browser ensure }
 

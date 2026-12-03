@@ -9,6 +9,7 @@ import {
   useCurrentFrame,
 } from "remotion";
 import type { NewsVideoProps, Shot } from "./types";
+import { FONT_STACK, loadNewsFonts } from "./fonts";
 
 const DEFAULT_SHOT_FRAMES = 90;
 
@@ -20,7 +21,7 @@ const MainTitle = ({ text }: { text: string }) => (
       left: 86,
       width: 914,
       color: "#ffffff",
-      fontFamily: "Noto Sans CJK SC, Source Han Sans SC, sans-serif",
+      fontFamily: FONT_STACK,
       fontSize: 76,
       fontWeight: 900,
       lineHeight: 1.12,
@@ -48,7 +49,7 @@ const InfoCard = ({ shot }: { shot: Shot }) => (
     <div
       style={{
         color: "#0b1220",
-        fontFamily: "Noto Sans CJK SC, Source Han Sans SC, sans-serif",
+        fontFamily: FONT_STACK,
         fontSize: 44,
         fontWeight: 900,
         lineHeight: 1.2,
@@ -61,7 +62,7 @@ const InfoCard = ({ shot }: { shot: Shot }) => (
       style={{
         marginTop: 10,
         color: "#334155",
-        fontFamily: "Noto Sans CJK SC, Source Han Sans SC, sans-serif",
+        fontFamily: FONT_STACK,
         fontSize: 28,
         lineHeight: 1.32,
         textAlign: "left",
@@ -74,7 +75,7 @@ const InfoCard = ({ shot }: { shot: Shot }) => (
       <div
         style={{
           color: "#64748b",
-          fontFamily: "Noto Sans CJK SC, Source Han Sans SC, sans-serif",
+          fontFamily: FONT_STACK,
           fontSize: 22,
         }}
       >
@@ -86,11 +87,18 @@ const InfoCard = ({ shot }: { shot: Shot }) => (
 
 const ShotLayer = ({ shot }: { shot: Shot }) => {
   const frame = useCurrentFrame();
-  const opacity = interpolate(frame, [0, 6], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const scale = interpolate(frame, [0, DEFAULT_SHOT_FRAMES], [1.0, 1.06]);
+  const opacity = shot.enter === "fade"
+    ? interpolate(frame, [0, 6], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : 1;
+  const scale = shot.motion === "zoom"
+    ? interpolate(frame, [0, DEFAULT_SHOT_FRAMES], [1.0, 1.06], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : 1;
 
   return (
     <AbsoluteFill style={{ opacity }}>
@@ -118,6 +126,7 @@ const ShotLayer = ({ shot }: { shot: Shot }) => {
 };
 
 export const NewsVideo = ({ title, shots }: NewsVideoProps) => {
+  loadNewsFonts();
   const frame = useCurrentFrame();
   const current = Math.min(Math.floor(frame / DEFAULT_SHOT_FRAMES), shots.length - 1);
 
@@ -130,7 +139,7 @@ export const NewsVideo = ({ title, shots }: NewsVideoProps) => {
       ))}
       <MainTitle text={title} />
       <InfoCard shot={shots[current]} />
-      <Audio src={staticFile("bgm.wav")} volume={0.2} />
+      <Audio src={staticFile("bgm.wav")} volume={0.2} playbackRate={1} />
     </AbsoluteFill>
   );
 };

@@ -1,5 +1,15 @@
 # 更新记录
 
+## v3.1 — 2026-12-03
+
+- 模板库升至 1.2.1：新增 N05「全屏黄牌 · 双胶囊」及 1.1 安全区 override（top 160 / bottom 200）；共 N01–N05，docs、索引、样帧、总览同步。
+- 新增 `references/new-video-rules.md`、`references/3s-news-segment-rules.md`：新片专属规则与版本边界，旧模板/旧片不回溯。
+- 字体随 starter 打包：`assets/remotion-starter/public/fonts/NotoSansSC-VF.woff2`（OFL 1.1）+ `src/fonts.ts`；中文统一 `NewsVideoSans`，缺失时 `check_env.py` 失败，不静默回退。
+- BGM 统一为 `public/bgm.wav`，48kHz / 双声道 / 16-bit PCM；新增 `normalize-bgm.mjs`，`ensure-bgm.mjs` 解析 WAV 头并拒绝不合规文件；`Audio` 显式 `playbackRate={1}`。
+- `qc_video.py` 将非 48kHz / 非双声道判失败，新增 `--expected-profile`；新增 `check_shot_timing.py`；模板库校验增加 spec ID/版本一致性检查。
+- Remotion 相关包锁定 `4.0.547`，starter 加入 `@remotion/fonts`，脚手架改用 `npm ci`。
+- 安装提示词、README、VERSION 同步到 v3.1。
+
 ## v3.0 — 2026-11-30
 
 - 新建 `资讯模板库/`，作为 Skill 内**唯一模板真源**：

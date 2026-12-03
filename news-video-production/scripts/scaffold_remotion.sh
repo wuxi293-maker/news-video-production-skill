@@ -15,7 +15,7 @@ cp -R "$SKILL_DIR/assets/remotion-starter/." "$TARGET/"
 cd "$TARGET"
 
 if [ "${SKIP_INSTALL:-0}" != "1" ]; then
-  npm install
+  npm ci
 fi
 
 if [ -f scripts/ensure-bgm.mjs ]; then

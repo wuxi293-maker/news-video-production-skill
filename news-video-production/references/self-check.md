@@ -1,11 +1,15 @@
 # 交付前自检
 
+> **版本边界（2026-12-02 起）**：v1 之后单独提出的要求，只对当条视频的后续修改及该视频对应的专属模板生效，不写进全局默认，不影响其他模板或旧片；全局变更必须单独确认。新片专属规则见 `references/new-video-rules.md`。
+
 > 硬门槛：未通过不得发 CDN，也不得覆盖本地成片。每次制作完成后完整跑一遍；修改后重跑。
 
 ## 0. 自检顺序
 
 0. 模板库校验：`python3 "$SKILL_DIR/scripts/check_template_library.py"`，必须 `ok: true`。
-1. 技术检查：`python3 "$SKILL_DIR/scripts/qc_video.py" <final.mp4> --expected-duration <镜头数×3> --json-out qc_report.json`
+0.1 逐镜 3 秒：每个资讯段 1 镜、每镜 90 帧；运行 `python3 "$SKILL_DIR/scripts/check_shot_timing.py" <final.mp4> --shots <资讯段数>`；期望切点 3/6/9/...，任一镜不是 3.000 秒判失败。
+0.2 首镜来源截图：脚本带来源链接时，首镜应为原文截图；站点标识、标题、日期/首段可读；按 932×760 裁切，不重绘标题。**2026-12-02 起新片首镜不得是纯标题占位镜，必须是第一条事实对应的素材。**
+1. 技术检查：`python3 "$SKILL_DIR/scripts/qc_video.py" <final.mp4> --expected-duration <资讯段数×3> --json-out qc_report.json`。**2026-12-02 起新片追加 `--expected-profile main`；旧片复核不强制。**
 2. 素材—脚本对应：逐段核对 + 抽帧。
 3. 素材异常：逐镜看首帧/中帧/尾帧 + 连续帧。
 4. 字幕/卡片闪动：逐次切换看 3 帧。
@@ -21,7 +25,7 @@
 
 | 段 | 起止秒 | 脚本正文/关键词 | 素材 | 画面内容 | 对应 | 偏差 |
 |---|---|---|---|---|---|---|
-| 1 | 0.00–5.00 | 人站到轮胎旁 | xde260e_show | 现场轮胎/人 | 是 | 0.1s |
+| 1 | 0.00–3.00 | 人站到轮胎旁 | xde260e_show | 现场轮胎/人 | 是 | 0.1s |
 
 - 每段至少抽 1 帧；关键数字、地点、人物、产品再抽首尾 2 帧。
 - 在切点前后 0.5 秒各看一帧，确认画面与文案同步。
@@ -95,11 +99,13 @@
 
 ### 通过标准
 
-- 标题、结论、数据、来源、时间轴、片尾卡都在上表内。
+- 标题、结论、数据、来源、时间轴、片尾卡（旧模板）都在上表内；新片按 `new-video-rules.md` 检查底卡淡出与现场收尾。
 - 先按选中模板 spec 的坐标核对；spec 与本表冲突时，以更严格者为准。
+- **模板专属 override 例外**：模板 spec 明确标注 `safe_area_override` 的（当前 N05 1.1 是示例；坐标见 N05 spec），以模板专属坐标和对应 preset（N05 用 `--preset n05`）为准，不套本表通用 240/300，也不适用“更严格者为准”；该例外只作用于该模板/该视频，不改变全局默认。
 - 底部信息卡 `bottom ≥ 300px`；不是只把卡内文字上移而卡底仍贴底。
 - 右侧数据列不进入 `x > 960`；卡片底板可以延伸，但数据/来源文字必须让开。
-- 通用坐标：标题 top 240、底卡 bottom 300（卡底 y ≤1620）、关键文字 x ≤960、左界 ≥56。
+- 通用坐标：标题 top 240、底卡 bottom 300（卡底 y ≤1620）、关键文字 x ≤960、左界 ≥56；仅适用于未声明专属 override 的模板。
+- 2026-12-02 起新片另按 `new-video-rules.md` 检查：主标题去标点/1–2 行/整体居中、main profile、资料条不压主体、片尾回现场。
 - 封面单独检查：标题、主体、底部信息不被封面 UI 裁切；不直接把带卡的 9:16 画面裁成 3:4。
 
 ### 做法
@@ -107,15 +113,16 @@
 1. 用 `scripts/safe_area_check.py` 在关键时间点抽帧叠安全区：
    ```bash
    python3 "$SKILL_DIR/scripts/safe_area_check.py" final.mp4 --preset general --times 1,6,14,21,29
+   # N05 1.1 专属 override 改用：--preset n05；其余未声明 override 的模板用 general
    python3 "$SKILL_DIR/scripts/safe_area_check.py" cover.jpg --preset cover --size 1080x1440 --times 0
    ```
-   封面严格版可用 `--preset cover_strict`（标题 top 240）。
+   `cover` 默认按严格版标题 top 240；只有复核旧封面时才用 `--preset cover_legacy`。
 2. 在抖音发布页预览，确认 UI 实际覆盖范围。
 3. 若平台 UI 变化，以实际预览为准，不硬套旧数值；但不得放宽到标题/卡片贴边。
 
 ## 5. 封面检查
 
-- 尺寸 1080×1440；标题 top ≥120（严格版可用 240）；底部关键信息距底 ≥80。
+- 尺寸 1080×1440；标题 top 240（严格版）；底部关键信息距底 ≥80。
 - **有底部信息卡的版式，3:4 封面必须隐藏信息卡后单独渲染/裁切**；不能从带卡的 9:16 帧直接裁 0–1440，否则卡被截断。
 - 封面主体不被裁切；产品/人物关键部位完整。
 - 封面标题与视频大标题一致，不另起标题。
@@ -136,8 +143,11 @@
 
 - 视频码率目标 12Mbps；实测 `<11.0Mbps` 判失败。
 - `freezedetect` 对慢速 Ken Burns 静图可能误报；看报告后回帧确认，不直接判死。
-- 技术通过 ≠ 视觉通过；第 1–5 项必须人工看。
-- 资讯片固定 3 秒/镜：总时长必须是 `镜头数 × 3` 秒（N×90 帧）；不符判失败。
+- 技术通过 ≠ 视觉通过；第 1–6 项必须人工看。
+- 字体：确认 `public/fonts/NotoSansSC-VF.woff2` 存在，`src/fonts.ts` 的 `loadNewsFonts()` 已执行；渲染日志不能出现字体加载失败。抽帧检查标题/卡片无回退字体、无换行漂移。
+- BGM：`node scripts/ensure-bgm.mjs` 必须通过；`ffprobe` 确认成片音频为 48kHz、双声道，BGM 时长覆盖全片且无加速/变调。
+- 资讯片固定 3 秒/段：每个资讯段 1 镜；总帧数必须是 `资讯段数 × 90`；不符判失败。
+- 逐镜 3 秒：每镜 90 帧；scene-detect 切点应为 3/6/9/... 秒；任一镜不是 3.000 秒判失败，退回重排。
 - 任何硬失败（黑帧、无音频、分辨率/帧率错误、安全区硬失败）必须修后重渲。
 
 ## 7. 自检记录模板
@@ -148,12 +158,16 @@
   "template": "N01 v1.0",
   "templateLibrary": {"pass": true, "notes": "check_template_library.py ok"},
   "duration": 15.0,
+  "segmentCount": 5,
+  "shotCheck": {"pass": true, "shotDurationSeconds": 3.0, "cuts": [3, 6, 9, 12]},
+  "firstShotSourceScreenshot": {"pass": true, "notes": "脚本来源链接截图；站点标识/标题/日期可读"},
   "technical": {"pass": true, "bitrateMbps": 11.2, "blackFrames": [], "freezeWarnings": []},
   "scriptVisualMatch": {"pass": true, "notes": "5 段逐段核对；切点偏差 ≤0.2s"},
   "assetIssues": {"pass": true, "notes": "产品抠图无白边；底部未被卡片压住"},
   "subtitleFlicker": {"pass": true, "notes": "5 次卡片切换看 3 帧；底板常驻"},
   "douyinSafeArea": {"pass": true, "notes": "标题 top240；卡 bottom300；关键文字 x≤960"},
   "cover": {"pass": true, "notes": "无卡帧单独渲染 1080×1440"},
+  "versioning": {"pass": true, "notes": "新脚本从 v1 起；本地只留最终 mp4+封面"},
   "result": "pass",
   "fixes": []
 }
@@ -172,3 +186,5 @@
 | 信息卡压产品 | 产品页上移或卡片缩高；不能删安全区换视觉 |
 | 封面卡被截 | 隐藏卡后单独渲染 3:4 封面 |
 | 码率不足 | 2-pass 重编到 12Mbps，实测≥11.0Mbps |
+| 某镜不是 3 秒 | 退回时间轴，按资讯段重排为每段 90 帧；不得拉长/缩短单镜 |
+| 首镜来源截图不可读 | 换更宽视口/调整裁切；保留站点标识、标题、日期；必要时换来源页截图 |

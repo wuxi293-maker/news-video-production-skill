@@ -10,12 +10,12 @@
 
 | 依赖 | 用途 | 要求 |
 |---|---|---|
-| Python 3.9+ | 运行 `verify_video.py`、`qc_video.py`、`safe_area_check.py`、`check_env.py` | 系统自带即可 |
+| Python 3.9+ | 运行 `qc_video.py`、`check_shot_timing.py`、`safe_area_check.py`、`check_env.py` | 系统自带即可 |
 | Node.js 18+ | Remotion 渲染 | 必须 |
 | npm / npx | 安装 Remotion 依赖 | 必须 |
 | FFmpeg / ffprobe 4+ | 30fps CFR 转换、12Mbps 封装、技术/安全区检查 | 必须 |
 | Chromium | Remotion 渲染 | 可自动下载；离线环境需预装 |
-| 中文字体 | 标题/字幕渲染 | Noto Sans CJK / 思源黑体，缺字会变方框 |
+| 中文字体 | 标题/字幕渲染 | **已随 starter 打包**：`public/fonts/NotoSansSC-VF.woff2`，无需系统字体 |
 | 磁盘 ≥2GB | 依赖 + 渲染缓存 | 建议 |
 
 ## 1. 安装到技能目录
@@ -60,20 +60,20 @@ Windows PowerShell：
 powershell -ExecutionPolicy Bypass -File "$env:SKILL_DIR\scripts\scaffold_remotion.ps1" ".\remotion-news-video"
 ```
 
-脚本会复制 `assets/remotion-starter/`，执行 `npm install`，再执行 `npx remotion browser ensure`。
+脚本会复制 `assets/remotion-starter/`（含 `public/fonts/`），执行 `npm ci`，再执行 `npx remotion browser ensure`。
 
 - 离线环境：先设置 `SKIP_INSTALL=1` / `SKIP_BROWSER=1`，手动准备 `node_modules` 和 Chromium。
 - 不想自动下载浏览器：`SKIP_BROWSER=1`，然后在目标机安装 Chromium，并按 Remotion 文档指定浏览器可执行路径；不要把路径写死。
 - 没有 Node 18+：先安装 Node；这是硬依赖，不要退回旧 PIL 流程。
 - 没有 FFmpeg：Remotion 先出 master，再把 12Mbps 封装放到有 FFmpeg 的机器/服务；不要把低码率文件当母版。
-- 没有中文字体：安装 Noto Sans CJK / 思源黑体，或把有授权的字体放进 `public/fonts/` 并在 CSS 显式指定。
+- 字体已打包，不要删 `public/fonts/NotoSansSC-VF.woff2`；缺文件时 `src/fonts.ts` 会取消渲染，而不是回退到系统字体。
 
 ## 4. 替换示例数据
 
 1. 把素材放进 `public/`，保持满幅、无角标、不重复。
 2. 改 `src/data.example.json`：`title`、`shots[].src`、`heading`、`body`、`source`。
-3. 资讯片固定 3 秒/镜；`durationInFrames = 镜头数 × 90`。封面冻结帧另计，用 `--no-duration-check`。
-4. `public/bgm.wav` 由 `scripts/ensure-bgm.mjs` 自动生成，只是静音占位；换成抖音热门音乐，音量 0.20。
+3. 资讯片固定 3 秒/段（1 段=1 镜）；`durationInFrames = 资讯段数 × 90`。封面冻结帧另计，用 `--no-duration-check`。
+4. `public/bgm.wav` 由 `scripts/ensure-bgm.mjs` 生成 48kHz 双声道 16-bit PCM 静音占位；换曲时必须先跑 `node scripts/normalize-bgm.mjs <source-audio>`，不要直接把 MP3 改名为 WAV；音量 0.20，BGM 只截取不变速。
 
 ## 5. 渲染
 
@@ -85,16 +85,16 @@ npm run render
 产物：`out/master.mp4`。再按 `references/remotion.md` 的 FFmpeg 命令封装 12Mbps 母版，并运行：
 
 ```bash
-python3 "$SKILL_DIR/scripts/verify_video.py" out/final.mp4 --expected-duration <秒>
-python3 "$SKILL_DIR/scripts/qc_video.py" out/final.mp4 --expected-duration <秒> --json-out qc_report.json
+python3 "$SKILL_DIR/scripts/qc_video.py" out/final.mp4 --expected-duration <资讯段数×3> --json-out qc_report.json
+python3 "$SKILL_DIR/scripts/check_shot_timing.py" out/final.mp4 --shots <资讯段数>
 python3 "$SKILL_DIR/scripts/safe_area_check.py" out/final.mp4 --preset general --times 1,6,14,21,29
 ```
 
-资讯片按 `--shots N` 校验固定 3 秒/镜（N×3 秒）；加封面帧后用 `--no-duration-check`。安全区还要在抖音发布预览复核。
+资讯片用 `check_shot_timing.py --shots N` 校验每段 3 秒；加封面帧后 `qc_video.py` 不传 `--expected-duration`，只复核其余规格。安全区还要在抖音发布预览复核。
 
 ## 6. 没有飞书 / 没有 CDN 时
 
-- 先本地归档：`日期_脚本名/`；确认后只保留最终 `_vN`，删除过程版本。
+- 先本地归档：`日期_脚本名/`；确认后只保留最终 `_vN.mp4` + 同版本封面，删除过程版本。
 - 预览可用本地文件、网盘链接或任意可访问的 mp4 链接；不要依赖某个平台的固定接口。
 - 交付前确认：1080×1920、30fps、实测≥11Mbps、有音频，并通过素材/字幕/抖音安全区/封面的完整自检。
 

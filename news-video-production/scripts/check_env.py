@@ -4,6 +4,7 @@ import json
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 
 def run(cmd):
@@ -35,7 +36,7 @@ def main():
         "executable": sys.executable,
     }
     if sys.version_info < (3, 9):
-        warnings.append("Python 3.9+ recommended; verify_video.py may still work.")
+        warnings.append("Python 3.9+ recommended for qc_video.py / check_shot_timing.py.")
 
     core = {
         "ffmpeg": ["ffmpeg"],
@@ -74,23 +75,39 @@ def main():
     else:
         checks["zip"] = {"found": False, "path": None}
 
-    fc_list = shutil.which("fc-list")
-    checks["cjk_font"] = {"fc_list": bool(fc_list), "found": False}
-    if fc_list:
+    bundled_font = (
+        Path(__file__).resolve().parent.parent
+        / "assets/remotion-starter/public/fonts/NotoSansSC-VF.woff2"
+    )
+    font_ok = False
+    if bundled_font.is_file():
         try:
-            out = subprocess.run(
-                [fc_list, ":lang=zh", "family"],
-                capture_output=True, text=True, timeout=15, check=False,
-            )
-            families = [line.strip() for line in out.stdout.splitlines() if line.strip()]
-            checks["cjk_font"]["found"] = bool(families)
-            checks["cjk_font"]["sample"] = families[:5]
-            if not families:
-                warnings.append("No CJK font found; install Noto Sans CJK / 思源黑体.")
-        except Exception:
-            warnings.append("Could not query CJK fonts; ensure a CJK font is available.")
+            with bundled_font.open("rb") as font_file:
+                font_ok = font_file.read(4) == b"wOF2"
+        except OSError:
+            font_ok = False
+    checks["cjk_font"] = {
+        "bundled": str(bundled_font),
+        "found": font_ok,
+        "source": "bundled" if font_ok else None,
+    }
+    if not font_ok:
+        errors.append(
+            "Bundled CJK font missing or invalid: assets/remotion-starter/public/fonts/NotoSansSC-VF.woff2; "
+            "copy the whole skill folder, do not omit assets/"
+        )
     else:
-        warnings.append("fc-list not found; ensure a CJK font is available for Chinese titles.")
+        fc_list = shutil.which("fc-list")
+        if fc_list:
+            try:
+                out = subprocess.run(
+                    [fc_list, ":lang=zh", "family"],
+                    capture_output=True, text=True, timeout=15, check=False,
+                )
+                families = [line.strip() for line in out.stdout.splitlines() if line.strip()]
+                checks["cjk_font"]["system_sample"] = families[:5]
+            except Exception:
+                pass
 
     try:
         free = shutil.disk_usage(".").free / (1024**3)

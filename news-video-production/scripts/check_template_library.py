@@ -91,6 +91,18 @@ def main():
             for section in REQUIRED_SPEC_SECTIONS:
                 if section not in text:
                     errors.append(f"{tid}: spec 缺少章节「{section}」")
+            id_match = re.search(r"\|\s*ID\s*\|\s*(N\d{2})\s*\|", text)
+            ver_match = re.search(r"\|\s*版本\s*\|\s*([0-9]+(?:\.[0-9]+)?)\s*\|", text)
+            if not id_match:
+                errors.append(f"{tid}: spec 缺少「| ID | {tid} |」元信息行")
+            elif id_match.group(1) != tid:
+                errors.append(f"{tid}: spec 内 ID 为 {id_match.group(1)}，与索引不一致")
+            if not ver_match:
+                errors.append(f"{tid}: spec 缺少「| 版本 | ... |」元信息行")
+            elif ver_match.group(1) != str(item.get("version")):
+                errors.append(
+                    f"{tid}: spec 版本 {ver_match.group(1)}，索引版本 {item.get('version')}，必须同步"
+                )
 
         sample = (LIB / str(item.get("sample", ""))).resolve()
         if sample.parent != frame_dir:
