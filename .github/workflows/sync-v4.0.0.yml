@@ -1,0 +1,42 @@
+name: sync-v4.0.0
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-v4.0.0.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download verified package
+        run: |
+          curl -L --fail --retry 3 -o /tmp/nvp.zip https://aka.doubaocdn.com/s/slKe9R8ycL
+          echo '5943a25c0e2ce5d46db042a0a4c569664e0e080cba1eaf9f9ba008e21478a38d  /tmp/nvp.zip' | sha256sum -c -
+          rm -rf /tmp/nvp && mkdir -p /tmp/nvp
+          unzip -q /tmp/nvp.zip -d /tmp/nvp
+          test -f /tmp/nvp/VERSION && test -f /tmp/nvp/news-video-production/SKILL.md
+      - name: Mirror prepared tree
+        run: |
+          rsync -a --delete --exclude '.git' --exclude '.github' /tmp/nvp/ ./
+          find news-video-production -type d -name __pycache__ -prune -exec rm -rf {} +
+          find news-video-production -type f -name '*.pyc' -delete
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/sync-v4.0.0.yml
+          git add -A
+          if git diff --cached --quiet; then
+            echo 'no changes'
+          else
+            git commit -m 'chore: sync v4.0.0 skill package [skip ci]'
+            git push origin HEAD:main
+          fi
