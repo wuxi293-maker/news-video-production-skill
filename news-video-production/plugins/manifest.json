@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "skill": "news-video-production",
+  "version": "4.0.0",
+  "policy": "所有插件均为可选增强；缺失时按降级路径继续本地制作，不得因插件缺失伪造链接或跳过自检。",
+  "plugins": [
+    {
+      "id": "lark-doc",
+      "name": "飞书文档读取（lark-cli / lark-doc 技能）",
+      "kind": "skill+cli",
+      "required": false,
+      "used_for": "读取用户给的飞书文档链接与指定章节",
+      "detect": "command -v lark-cli",
+      "install": "在宿主环境启用 lark-doc 技能并登录飞书；CLI/连接器由宿主注入，不在本仓库重复分发",
+      "fallback": "让用户粘贴本段脚本正文，或提供可访问的导出文本"
+    },
+    {
+      "id": "lark-drive",
+      "name": "飞书云空间交付（lark-cli / lark-drive 技能）",
+      "kind": "skill+cli",
+      "required": false,
+      "used_for": "把成片/封面/交付记录上传到用户指定的飞书文档或云盘",
+      "detect": "command -v lark-cli",
+      "install": "在宿主环境启用 lark-drive 技能并完成飞书授权",
+      "fallback": "本地归档 + 网盘或任意可访问的 mp4 链接"
+    },
+    {
+      "id": "cdn-upload",
+      "name": "CDN 预览上传（宿主 FileBatchUpload 工具）",
+      "kind": "host-tool",
+      "required": false,
+      "used_for": "把最终 mp4 与封面转成可访问预览链接发给用户确认",
+      "detect": "宿主工具列表中存在 FileBatchUpload",
+      "install": "由宿主工作台自动提供",
+      "fallback": "本地路径 / 网盘链接预览；不得用低码率预览冒充母版"
+    },
+    {
+      "id": "douyin-fetch",
+      "name": "抖音素材下载器 douyin-fetch",
+      "kind": "cli",
+      "required": false,
+      "used_for": "按 references/material-download.md 固定命令下载抖音素材",
+      "detect": "command -v douyin-fetch",
+      "install": "安装宿主提供的 douyin-fetch CLI，并确保在 PATH 中",
+      "fallback": "改用本地已有授权素材，或让用户在本地下载后传入；禁止使用在线下载站"
+    },
+    {
+      "id": "yt-dlp",
+      "name": "B 站/在线视频下载器 yt-dlp + ffmpeg",
+      "kind": "cli",
+      "required": false,
+      "used_for": "按 references/material-download.md 固定命令下载 B 站素材",
+      "detect": "command -v yt-dlp",
+      "install": "python3 -m pip install yt-dlp（需 ffmpeg 合并音视频）",
+      "fallback": "改用本地已有授权素材，或让用户在本地下载后传入；禁止使用在线下载站"
+    },
+    {
+      "id": "chromium",
+      "name": "Chromium（Remotion 渲染 + 网页截图）",
+      "kind": "browser",
+      "required": false,
+      "used_for": "Remotion 渲染；来源页/界面截图采集",
+      "detect": "npx remotion browser ensure",
+      "install": "在 starter 目录运行 npx remotion browser ensure，或使用宿主已装 Chromium",
+      "fallback": "用本地已有截图/官方图，或先在本地电脑完成截图后传入"
+    }
+  ]
+}

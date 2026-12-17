@@ -1,7 +1,7 @@
 {
   "library": "资讯模板库",
-  "version": "1.2.1",
-  "updated": "2026-12-01",
+  "version": "1.10.0",
+  "updated": "2026-12-17",
   "policy": "所有模板相关操作仅在本目录进行；本索引是选模板的第一入口",
   "source_of_truth": "templates/N0x_*.md 是模板真源；index.json 只做索引与选型，不重复完整坐标",
   "governance": {
@@ -16,7 +16,8 @@
     ],
     "validator": "scripts/check_template_library.py",
     "boundary": "只放模板规范、索引、样帧与变更记录；不放成片、项目脚本、BGM、字体或 Remotion 工程",
-    "source_video_note": "source_video 仅是原片文件名，用于追溯版式来源；原片留在项目归档，不随 Skill 分发"
+    "source_video_note": "source_video 仅是原片文件名，用于追溯版式来源；原片留在项目归档，不随 Skill 分发",
+    "safe_area": "safe-area.json 是安全区唯一真源；safe_area_check.py --template N0x 与 check_safe_area_spec.py 均从此读取，禁止凭记忆手选 preset"
   },
   "templates": [
     {
@@ -50,7 +51,7 @@
     {
       "id": "N02",
       "name": "黑金快讯 · 红问句条",
-      "version": "1.1",
+      "version": "1.2",
       "status": "active",
       "file": "templates/N02_黑金快讯.md",
       "sample": "frames/N02_key.jpg",
@@ -73,7 +74,7 @@
         "#FFE14D"
       ],
       "safe_area_correction": true,
-      "notes": "1.1：A 方案，标题/封面改为 2 行、top240、64–72px、行高80；问句条424、主画面540不变。样片卡底 1765→1620；旧样片 top150/3行仅作历史参考"
+      "notes": "1.2 资讯板下移 top1358/H262/卡底1620，卡内文字水平+垂直居中；1.1 A 方案标题 2 行 top240 不变。"
     },
     {
       "id": "N03",
@@ -158,6 +159,230 @@
       ],
       "safe_area_correction": true,
       "notes": "N05 1.1：模板专属安全区 override，顶部240→160、底部300→200（各减约1/3）；标题 top160，底卡 968×260、top1460、卡底1720；68px/无白描边；白字右界实测947；仅BGM、0音效。样帧用 v5 素材按 1.1 重排，02 v5 成片未改；本 override 不进入全局 self-check 的 240/300。"
+    },
+    {
+      "id": "N06",
+      "name": "红牌站网 · 快讯",
+      "version": "1.0",
+      "status": "active",
+      "file": "templates/N06_红牌站网.md",
+      "sample": "frames/N06_key.jpg",
+      "source_video": "07｜站网落地.mp4",
+      "duration": 12.1,
+      "use_for": "4–6 段×3 秒产业快讯；政策/签约/站网类；红条标题＋白胶囊大字报＋满幅素材＋红底卡",
+      "not_for": "需要长时间轴或大量并列数据的深度片；口播/访谈",
+      "layout": {
+        "title_align": "center",
+        "media": "full_bleed",
+        "card": "bottom_center",
+        "timeline": false,
+        "data_column": false
+      },
+      "palette": [
+        "#141414",
+        "#A90C1D",
+        "#FFD400",
+        "#FFFFFF",
+        "#F4F5F7"
+      ],
+      "safe_area_correction": true,
+      "notes": "样片标题 top192、卡底1667 已按新规收到 240/1618；底卡重点用黄字，避免多行色块粘连"
+    },
+    {
+      "id": "N07",
+      "name": "白红描边 · 悬浮素材带",
+      "version": "1.0",
+      "status": "active",
+      "file": "templates/N07_白红描边悬浮素材带.md",
+      "sample": "frames/N07_key.jpg",
+      "source_video": "09｜定了！百万辆换电车，共用一套标准一张网_v2.mp4",
+      "duration": 15.0,
+      "use_for": "4–6段×3秒产业快讯；政策/签约/站网/车企合作；顶部固定大标题+满宽悬浮素材带+底部两行字幕",
+      "not_for": "口播/访谈；需要底部信息卡承载多行结论；需要长原文逐段阅读",
+      "layout": {
+        "title_align": "center",
+        "media": "band",
+        "card": "none",
+        "timeline": false,
+        "data_column": false
+      },
+      "palette": [
+        "#05080C",
+        "#FF1E2D",
+        "#FFE14D",
+        "#FFFFFF",
+        "#071016"
+      ],
+      "safe_area_correction": false,
+      "notes": "白字红描边+黄kicker；背景同素材放大模糊、不压暗不降饱和；素材带1080×810 top620满宽硬边；底部两行字幕bottom300；无底卡/来源行；封面1080×1440 title top240 bottom116。"
+    },
+    {
+      "id": "N08",
+      "name": "大字报 · 白卡打字机",
+      "version": "1.0",
+      "status": "active",
+      "file": "templates/N08_大字报白卡.md",
+      "sample": "frames/N08_key.jpg",
+      "source_video": "参考片 01–05（珠海航展/换电快讯）版式反推；样帧用 04 脚本第 3 段素材重排",
+      "duration": 0,
+      "use_for": "4–6段×3秒产业快讯；“结论+数字”型硬资讯；白字黑描边大标题+白胶囊+满宽素材带+白卡打字机",
+      "not_for": "长原文逐段阅读；标题超2行或关键数字超12字；没有1080宽以上素材；需要红卡/蓝底强对比风格的片子",
+      "layout": {
+        "title_align": "center",
+        "media": "band",
+        "card": "bottom_auto_width",
+        "timeline": false,
+        "data_column": false
+      },
+      "palette": [
+        "#05080A",
+        "#FDFDFD",
+        "#101318",
+        "#D0021B",
+        "#FFD400"
+      ],
+      "safe_area_correction": true,
+      "notes": "白字7px黑描边+白胶囊红数字；素材带满宽1080、16:9→608 top626、圆角0、同帧模糊底；白卡卡底1620、宽420–968自适应、42px打字机（2.5帧/字）；标题 top160；只1路BGM零音效；段内允许1–2切（≥12帧）。"
+    },
+    {
+      "id": "N09",
+      "name": "深蓝光影 · 白卡高亮",
+      "version": "1.0",
+      "status": "active",
+      "file": "templates/N09_深蓝光影白卡高亮.md",
+      "sample": "frames/N09_key.jpg",
+      "source_video": "16｜资讯11｜3500公里只充3次电，这辆德国奔驰用的是宁德时代_v1.mp4",
+      "duration": 21.0,
+      "use_for": "7段×3秒无口播资讯；核心事实+关键数字快讯；实拍/产品图/原文截图混排并需高亮关键词",
+      "not_for": "标题超过2行；需要满幅9:16全屏实拍；口播/访谈",
+      "layout": {
+        "title_align": "center",
+        "media": "rounded_band",
+        "card": "bottom_centered",
+        "timeline": false,
+        "data_column": false
+      },
+      "palette": [
+        "#06172E",
+        "#FFFFFF",
+        "#D0021B",
+        "#00B8D9",
+        "#FF8A00"
+      ],
+      "safe_area_correction": false,
+      "notes": "白底红字标题块top240+青色数字副标题；素材带960×598 top578 left60 radius30；白卡卡底1620左橙条46px；背景bg09模糊深蓝，非纯黑；无override。"
+    },
+    {
+      "id": "N10",
+      "name": "暖橙公路 · 白框截图",
+      "version": "1.0",
+      "status": "active",
+      "file": "templates/N10_暖橙公路白框截图.md",
+      "sample": "frames/N10_key.jpg",
+      "source_video": "17｜资讯12｜开着奔驰翻越3600米山口，中国电池还剩39%的电_v1.mp4",
+      "duration": 21.0,
+      "use_for": "7段×3秒无口播资讯；跨境/公路/行程类叙事+截图证据；需白框窗口放大原文截图的片子",
+      "not_for": "标题超过2行；需要满幅9:16全屏实拍；口播/访谈",
+      "layout": {
+        "title_align": "center",
+        "media": "framed_band",
+        "card": "bottom_centered",
+        "timeline": false,
+        "data_column": false
+      },
+      "palette": [
+        "#2A1608",
+        "#FFFFFF",
+        "#C8102E",
+        "#FF6A00",
+        "#FFB000"
+      ],
+      "safe_area_correction": false,
+      "notes": "衬线白底红字标题块top240（上橙下红边）+橙色数字副标题；素材带960×580 top580白框8px radius34；白卡卡底1620卡顶橙条+左红条46px；背景bg10模糊暖橙，非纯黑；无override。"
+    },
+    {
+      "id": "N11",
+      "name": "青绿工厂 · 侧边刻度",
+      "version": "1.0",
+      "status": "active",
+      "file": "templates/N11_青绿工厂侧边刻度.md",
+      "sample": "frames/N11_key.jpg",
+      "source_video": "09｜宁德时代印尼工厂投产_v1.mp4",
+      "duration": 27.0,
+      "use_for": "9段×3秒无口播资讯；工厂投产、制造基地、产能与全球布局叙事；实拍视频+官方图+原文证据板混排",
+      "not_for": "标题超过2行；需要满幅9:16全屏实拍；口播/访谈",
+      "layout": {
+        "title_align": "center",
+        "media": "rounded_band",
+        "card": "bottom_centered",
+        "timeline": false,
+        "data_column": false
+      },
+      "palette": [
+        "#042A28",
+        "#4FE6C8",
+        "#FFD86B",
+        "#FFFFFF",
+        "#D8F5EF"
+      ],
+      "safe_area_correction": false,
+      "notes": "青绿航拍模糊背景（非纯黑）+裸字双行标题top240（薄荷关键词/琥珀数字）+双描边数字胶囊（17个月、6.9 GWh）+1000×552圆角30素材带top572 left40+外侧对称薄荷刻度+深青绿玻璃底卡卡底1590≤1620；无override；只1路BGM零音效。"
+    },
+    {
+      "id": "N12",
+      "name": "紫夜合金 · 斜角标题牌",
+      "version": "1.0",
+      "status": "active",
+      "file": "templates/N12_紫夜合金斜角标题牌.md",
+      "sample": "frames/N12_key.jpg",
+      "source_video": "10｜印尼总统亲自主持宁德时代电池厂投产仪式_v1.mp4",
+      "duration": 27.0,
+      "use_for": "9段×3秒无口播资讯；国家领导/官方仪式/跨境产能叙事；实拍视频+原文截图+换算/原文引用信息图",
+      "not_for": "标题超过2行；需要满幅9:16全屏实拍；口播/访谈",
+      "layout": {
+        "title_align": "center",
+        "media": "rounded_band",
+        "card": "bottom_centered",
+        "timeline": false,
+        "data_column": false
+      },
+      "palette": [
+        "#150A33",
+        "#D6FF4B",
+        "#FF7AC8",
+        "#F8F4FF",
+        "#1B0B3B"
+      ],
+      "safe_area_correction": false,
+      "notes": "紫夜总统现场模糊背景（非纯黑）+深紫斜角标题牌top240 h224（顶部6px黄绿条，关键词荧光黄绿）+实心黄绿胶囊top482+1000×552圆角20素材带top586 left40+外侧四角黄绿括号+深紫玻璃底卡卡底1590≤1620；无override；只1路BGM零音效。"
+    },
+    {
+      "id": "N13",
+      "name": "赤陶朱砂 · 纸卡双框",
+      "version": "1.0",
+      "status": "active",
+      "file": "templates/N13_赤陶朱砂纸卡双框.md",
+      "sample": "frames/N13_key.jpg",
+      "source_video": "14｜首批电芯由印尼总统揭晓！宁德时代印尼电池工厂投产_v1.mp4",
+      "duration": 27.0,
+      "use_for": "9段×3秒无口播资讯；投产揭晓、产能与就业数据、跨境产能布局、全球排名等事实+数据混排；实拍视频+官方图+原文证据截图",
+      "not_for": "标题超过2行（每行>13字）；需要深色底卡；口播/访谈",
+      "layout": {
+        "title_align": "center",
+        "media": "rounded_band",
+        "card": "bottom_centered",
+        "timeline": false,
+        "data_column": false
+      },
+      "palette": [
+        "#2A1610",
+        "#FFF9ED",
+        "#C22E1F",
+        "#FFD45A",
+        "#2C1B12"
+      ],
+      "safe_area_correction": false,
+      "notes": "赤陶暖棕工厂航拍模糊背景（非纯黑）+米白朱红字标题卡top240（2行64/82，Alibaba黑体，黄色手涂标记）+朱砂红副条top458+960×600圆角24素材带top566（米白5px+暖棕3px双圈框）+米白红框纸卡968×184卡底1620（圆角28、朱红3px边、角部金菱点、黄色荧光标记）；无override；只1路BGM零音效。"
     }
   ]
 }

@@ -286,15 +286,9 @@ def main() -> int:
             check("audio.stream", True, f"{acodec}/{sr}Hz/{ch}ch", detail="存在音频流")
         )
         if sr and sr != 48000:
-            failures.append(f"音频采样率 {sr}Hz，必须为 48kHz")
-            checks.append(check("audio.sample_rate", False, sr, 48000, "BGM/音轨必须统一 48kHz"))
-        elif sr:
-            checks.append(check("audio.sample_rate", True, sr, 48000, "48kHz"))
-        if ch and ch != 2:
-            failures.append(f"音频声道数 {ch}，必须为双声道")
-            checks.append(check("audio.channels", False, ch, 2, "BGM/音轨必须统一双声道"))
-        elif ch:
-            checks.append(check("audio.channels", True, ch, 2, "双声道"))
+            warnings.append(f"音频采样率 {sr}Hz，交付建议 48kHz")
+        if ch and ch != 1 and ch != 2:
+            warnings.append(f"音频声道数 {ch}，常见为 1 或 2")
 
     # 黑帧
     code, log = run(

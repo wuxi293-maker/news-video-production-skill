@@ -21,7 +21,7 @@ npm run render
 ```bash
 mkdir project && cd project
 npm init -y
-npm i remotion@4.0.547 @remotion/cli@4.0.547 @remotion/fonts@4.0.547 react react-dom
+npm i remotion @remotion/cli react react-dom
 npm i -D typescript @types/react @types/react-dom
 ```
 
@@ -29,13 +29,10 @@ npm i -D typescript @types/react @types/react-dom
 
 ```text
 project/
-├── public/
-│   ├── fonts/         # 随 starter 打包的 NotoSansSC-VF.woff2 + OFL.txt
-│   └── bgm.wav        # 唯一 BGM 路径；48kHz 双声道 16-bit PCM
+├── public/            # 素材、字体、BGM、音效；用 staticFile() 引用
 ├── src/
 │   ├── index.ts       # registerRoot
 │   ├── Root.tsx       # Composition
-│   ├── fonts.ts       # loadFont + delayRender
 │   ├── NewsVideo.tsx  # 主合成
 │   └── types.ts
 ├── out/
@@ -120,13 +117,15 @@ export const NewsVideo = ({ shots }) => {
 ```
 
 ```tsx
-<Video
-  src={staticFile(shot.src)}
-  startFrom={shot.startFrom ?? 0}
-  muted
-  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-/>
+// 段内每条素材一个独立 Sequence，从素材第 0 帧播放
+{layoutClips(shot).map(({ clip, start, dur }, i) => (
+  <Sequence key={i} from={start} durationInFrames={dur}>
+    <OffthreadVideo src={staticFile(clip.src)} muted style={fill} />
+  </Sequence>
+))}
 ```
+
+**不要写 `startFrom`。** `startFrom` 是按帧 seek 取图，seek 不推进时素材带会在镜中冻结（画面定住、字幕还在动）；素材入点一律在 ffmpeg 阶段裁好，组件里只播第 0 帧起的片段。详见 `framerate.md`。
 
 交叉淡入：只有模板允许时才在每段开头 4–8 帧做透明度过渡；默认 `enter: "cut"`（硬切），N04 等要求硬切的模板不要用 fade。
 
@@ -142,31 +141,35 @@ const fade = interpolate(localFrame, [0, 6], [0, 1], {
 
 轻微放大：仅在模板允许时用 `interpolate(localFrame, [0, 90], [1.0, 1.06])`；N04/黄牌白卡不做 Ken Burns，默认 `scale=1`；N05 全屏黄牌允许 1.00→1.04–1.085 的轻推（不超过 1.10）。
 
-## 5. 实拍视频转 30fps CFR（不做运动插帧）
+## 5. 实拍视频转 30fps CFR
 
-进 Remotion 前，把 24/25fps 实拍统一转 30fps；用 `setpts` 对齐源帧，不做 `minterpolate`：
+**不是一律 `fps=30`**：能不能直接抽帧，取决于 30 ÷ 源帧率是否为整数。
+
+| 源帧率 | 处理 |
+|---|---|
+| 60 / 59.94 | `fps=30` 隔帧取 |
+| 30 / 29.97 | `setpts=PTS*1.001,fps=30` |
+| 25 / 23.976 / 50 | `minterpolate=fps=30` 光流补帧 |
+| 重复帧率 >10% 的源 | 先去重（`mpdecimate`）再补帧，**不要 `setpts=N/(fps*TB)` 重编号**，否则整体变短 |
 
 ```bash
-ffmpeg -y -i input.mp4 \
-  -vf "setpts=PTS/1.0,fps=30" \
-  -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p -an output_30fps.mp4
+# 推荐：自动判帧率并选分支
+bash "$SKILL_DIR/scripts/prep_clip_30fps.sh" src.mp4 7.30 1.75 out.mp4 1080x810 "crop=1216:912:202:0"
 ```
 
-- 24fps 素材可用 `setpts=PTS*(30/24),fps=30`；避免直接 `fps=30` 造成周期性快慢帧。
-- 检查快速运动处无鬼影/撕裂；有严重问题就换素材，不要靠插帧掩盖。
-- 成片必须是 CFR 30fps；交付前用 ffprobe 复核 `avg_frame_rate=30/1`。
+- 只转要用的窗口（1.5–2.2 秒），`-ss` 放 `-i` 前；crop/scale/fps 一条 filter 链做完，不再二次转码。
+- 切窗多给 0.15–0.2 秒尾巴，Remotion 用 Sequence 截到需要的帧数，避免尾部少帧冻结。
+- 成片必须是 CFR 30fps；交付前 ffprobe 复核 `avg_frame_rate=30/1`。
+- 详细决策表、验证方法与坑见 `framerate.md`。
 
 ## 6. 声音
 
 BGM 直接用 Remotion `Audio`，避免二次混音：
 
 ```tsx
-<Audio src={staticFile("bgm.wav")} volume={0.20} playbackRate={1} />
+<Audio src={staticFile("bgm.mp3")} volume={0.20} />
 ```
 
-- 唯一合法路径是 `public/bgm.wav`；必须是 48kHz、双声道、16-bit PCM WAV。
-- 换曲后先跑 `node scripts/normalize-bgm.mjs <source-audio>`，再渲染；`ensure-bgm.mjs` 会拒绝 44.1kHz、单声道、非 PCM 或改扩展名的文件。
-- 显式保持 `playbackRate={1}`；不要用 `playbackRate` / `atempo` / `setpts` 给 BGM 补时长或变速。
 - BGM 音量 0.20；口播清晰优先。
 - **资讯视频不添加任何音效**；不要放 whoosh/impact/click 的 `<Audio>` 或 `<Sequence>`。
 
@@ -186,14 +189,14 @@ npx remotion render src/index.ts NewsVideo out/master.mp4 \
 ```bash
 # 旧片/已确认母版复核：不改变 profile
 ffmpeg -y -i out/master.mp4 -i out/audio_final.m4a \
-  -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
+  -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k \
   -shortest -movflags +faststart out/final.mp4
 
 # 2026-12-02 起新片：重编为 main profile
 ffmpeg -y -i out/master.mp4 -i out/audio_final.m4a \
   -map 0:v:0 -map 1:a:0 -c:v libx264 -profile:v main -level 4.0 \
   -preset medium -b:v 12000k -maxrate 13000k -bufsize 24000k -pix_fmt yuv420p \
-  -c:a aac -b:a 192k -ar 48000 -ac 2 -shortest -movflags +faststart out/final.mp4
+  -c:a aac -b:a 192k -shortest -movflags +faststart out/final.mp4
 ```
 
 如果母版码率不足 12Mbps，做 2-pass：
@@ -213,8 +216,6 @@ ffmpeg -y -i out/master.mp4 -c:v libx264 -profile:v main -level 4.0 -preset medi
 
 ## 8. 字体与授权
 
-- 字体已随 starter 打包：`public/fonts/NotoSansSC-VF.woff2`（可变字重 100–900，OFL 1.1）。
-- starter 在 `src/fonts.ts` 用 `@remotion/fonts` 的 `loadFont` 加载为 `NewsVideoSans`；`NewsVideo.tsx` 的所有中文文本使用该 family，渲染前会等待字体就绪，缺字体会取消渲染而不是静默回退。
-- 不要删 `public/fonts/`，也不要把系统字体当作唯一依赖；迁移到新客户端时字体文件必须跟项目一起复制。
+- 中文用 Noto Sans CJK / 思源黑体；把字体文件放 `public/fonts/` 并在 CSS 里显式 `fontFamily`，避免目标环境字体缺失。
 - Remotion 商用授权按团队规模确认；团队超过 3 人通常需要商业许可。
 - 不要把未授权字体、音乐、素材打进成片。

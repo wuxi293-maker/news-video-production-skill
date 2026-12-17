@@ -2,19 +2,25 @@
 """Extract key frames with a 1080x1920 Douyin safe-area guide.
 
 用法：
+  python3 safe_area_check.py final.mp4 --template N05 --times 1,6,14,21,29.4
   python3 safe_area_check.py final.mp4 --preset general --times 1,6,14,21,29.4
   python3 safe_area_check.py cover.jpg --preset cover --size 1080x1440 --times 0
 
-预设：
+预设（手选，兼容旧片）：
   general:      top 240 / bottom 300 / left 56 / right 120
   cover:        top 240 / bottom 80  / left 56 / right 120（严格版，默认）
   cover_legacy: top 120 / bottom 80  / left 56 / right 120（仅旧版封面复核）
+
+--template N0x（2026-12-07 起优先用这个）：
+  阈值从 `资讯模板库/safe-area.json` 读，按该模板自己的 title_top_min / card_bottom_max
+  换算 top/bottom，不再手选 general 还是 n05，也不再凭记忆判断有没有 override。
 
 注意：这是视觉自检辅助，不是平台官方像素；发布前仍要用抖音预览复核。
 """
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import shutil
 import subprocess
@@ -28,6 +34,28 @@ PRESETS = {
     "cover_legacy": (120, 80, 56, 120),
     "cover_strict": (240, 80, 56, 120),
 }
+
+SPEC_PATH = Path(__file__).resolve().parent.parent / "资讯模板库" / "safe-area.json"
+
+
+def template_preset(tid: str, height: int) -> tuple[int, int, int, int]:
+    """按 safe-area.json 换算某个模板的 (top, bottom, left, right)。"""
+    if not SPEC_PATH.is_file():
+        raise SystemExit(f"[ERROR] 找不到安全区真源 {SPEC_PATH}")
+    spec = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
+    tspec = spec.get("templates", {}).get(tid.upper())
+    if not tspec:
+        raise SystemExit(f"[ERROR] {tid} 不在 safe-area.json 的模板表里，可选：{', '.join(sorted(spec.get('templates', {})))}")
+    canvas_h = int(spec.get("canvas", {}).get("height", height))
+    if height != canvas_h:
+        raise SystemExit(f"[ERROR] --template 只用于 {canvas_h}px 画布；封面请用 --preset cover")
+    top = int(tspec["title_top_min"])
+    bottom = canvas_h - int(tspec["card_bottom_max"])
+    left = int(tspec.get("text_left_min", 56))
+    right = int(spec.get("canvas", {}).get("width", 1080)) - int(tspec.get("text_right_max", 960))
+    if tspec.get("override"):
+        print(f"[spec] {tid.upper()} 使用模板专属 override：{tspec.get('override_scope', '')}")
+    return top, bottom, left, right
 
 
 def which(name: str) -> str:
@@ -60,6 +88,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="抽帧叠抖音安全区")
     ap.add_argument("video")
     ap.add_argument("--preset", choices=sorted(PRESETS), default="general")
+    ap.add_argument("--template", default="", help="模板 ID（N01–N07），阈值读 safe-area.json；给了就不再手选 preset")
     ap.add_argument("--size", default="1080x1920", help="画布尺寸，默认 1080x1920；封面用 1080x1440")
     ap.add_argument("--times", default="", help="逗号分隔的秒数；留空则均匀抽 6 帧")
     ap.add_argument("--out-dir", default="qc/safe")
@@ -74,7 +103,12 @@ def main() -> int:
     ffmpeg = which(args.ffmpeg or "ffmpeg")
     ffprobe = which(args.ffprobe or "ffprobe")
     width, height = parse_size(args.size)
-    top, bottom, left, right = PRESETS[args.preset]
+    if args.template.strip():
+        top, bottom, left, right = template_preset(args.template.strip(), height)
+        preset_label = f"template:{args.template.strip().upper()}"
+    else:
+        top, bottom, left, right = PRESETS[args.preset]
+        preset_label = args.preset
     bottom_y = height - bottom
     right_x = width - right
 
@@ -117,7 +151,7 @@ def main() -> int:
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         outputs.append(out)
 
-    print(f"safe_area={args.preset} top={top} bottom={bottom} left={left} right={right} size={width}x{height}")
+    print(f"safe_area={preset_label} top={top} bottom={bottom} left={left} right={right} size={width}x{height}")
     for out in outputs:
         print(out)
     print("注意：这些是抽帧示意，必须再在抖音发布预览里复核真实 UI。")

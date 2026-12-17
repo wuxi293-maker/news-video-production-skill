@@ -44,8 +44,6 @@
 
 ## 4. 字体
 
-统一 family：`NewsVideoSans`（starter 打包的 Noto Sans SC 可变字体，100–900）；下面只写字号/字重/行高。
-
 - 主标题：
 - 副标题：
 - 底卡：

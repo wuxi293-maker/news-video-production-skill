@@ -10,12 +10,14 @@
 
 | 依赖 | 用途 | 要求 |
 |---|---|---|
-| Python 3.9+ | 运行 `qc_video.py`、`check_shot_timing.py`、`safe_area_check.py`、`check_env.py` | 系统自带即可 |
+| Python 3.9+ | 运行 `qc_video.py`、`check_shot_timing.py`、`safe_area_check.py`、`check_env.py`、`make_preflight_sheet.py` | 必须 |
+| Pillow ≥10 | `make_preflight_sheet.py` 生成段-素材矩阵图 | `python3 -m pip install -r "$SKILL_DIR/requirements.txt"` |
 | Node.js 18+ | Remotion 渲染 | 必须 |
 | npm / npx | 安装 Remotion 依赖 | 必须 |
 | FFmpeg / ffprobe 4+ | 30fps CFR 转换、12Mbps 封装、技术/安全区检查 | 必须 |
 | Chromium | Remotion 渲染 | 可自动下载；离线环境需预装 |
-| 中文字体 | 标题/字幕渲染 | **已随 starter 打包**：`public/fonts/NotoSansSC-VF.woff2`，无需系统字体 |
+| 中文字体 | 标题/字幕渲染 | starter 已内置 `public/fonts/NotoSansSC-VF.woff2`（OFL），缺失时 `check_env.py` 判失败；系统 Noto Sans CJK 作为兜底 |
+| 插件/工具（可选） | 飞书读取、CDN 预览、素材下载 | 见 `plugins/manifest.json` 与 `plugins/README.md`，缺插件时走降级路径，不阻塞本地制作 |
 | 磁盘 ≥2GB | 依赖 + 渲染缓存 | 建议 |
 
 ## 1. 安装到技能目录
@@ -60,20 +62,21 @@ Windows PowerShell：
 powershell -ExecutionPolicy Bypass -File "$env:SKILL_DIR\scripts\scaffold_remotion.ps1" ".\remotion-news-video"
 ```
 
-脚本会复制 `assets/remotion-starter/`（含 `public/fonts/`），执行 `npm ci`，再执行 `npx remotion browser ensure`。
+脚本会复制 `assets/remotion-starter/`（含打包字体、锁定依赖 `package-lock.json`、BGM 规范化脚本），执行 `npm ci`，再执行 `npx remotion browser ensure`。
 
-- 离线环境：先设置 `SKIP_INSTALL=1` / `SKIP_BROWSER=1`，手动准备 `node_modules` 和 Chromium。
+- 首次可运行 `bash "$SKILL_DIR/scripts/install_deps.sh"` 自动安装 Python 依赖（Pillow）并校验；Node 依赖由 scaffold 的 `npm ci` 按 lockfile 精确安装。
+- 离线环境：先设置 `SKIP_INSTALL=1` / `SKIP_BROWSER=1`，手动准备 `node_modules` 和 Chromium；不要省略 `public/fonts/NotoSansSC-VF.woff2`。
 - 不想自动下载浏览器：`SKIP_BROWSER=1`，然后在目标机安装 Chromium，并按 Remotion 文档指定浏览器可执行路径；不要把路径写死。
 - 没有 Node 18+：先安装 Node；这是硬依赖，不要退回旧 PIL 流程。
 - 没有 FFmpeg：Remotion 先出 master，再把 12Mbps 封装放到有 FFmpeg 的机器/服务；不要把低码率文件当母版。
-- 字体已打包，不要删 `public/fonts/NotoSansSC-VF.woff2`；缺文件时 `src/fonts.ts` 会取消渲染，而不是回退到系统字体。
+- 没有中文字体：安装 Noto Sans CJK / 思源黑体，或把有授权的字体放进 `public/fonts/` 并在 CSS 显式指定。
 
 ## 4. 替换示例数据
 
 1. 把素材放进 `public/`，保持满幅、无角标、不重复。
 2. 改 `src/data.example.json`：`title`、`shots[].src`、`heading`、`body`、`source`。
 3. 资讯片固定 3 秒/段（1 段=1 镜）；`durationInFrames = 资讯段数 × 90`。封面冻结帧另计，用 `--no-duration-check`。
-4. `public/bgm.wav` 由 `scripts/ensure-bgm.mjs` 生成 48kHz 双声道 16-bit PCM 静音占位；换曲时必须先跑 `node scripts/normalize-bgm.mjs <source-audio>`，不要直接把 MP3 改名为 WAV；音量 0.20，BGM 只截取不变速。
+4. `public/bgm.wav` 由 `scripts/ensure-bgm.mjs` 自动生成，只是静音占位；换成用户指定或抖音热门音乐时，用 `node scripts/normalize-bgm.mjs <音频文件>` 规范为 48kHz/立体声/16-bit PCM WAV，音量按 `references/audio.md`；用户要求原样时保原音量、从 0 秒开始、不做渐隐。
 
 ## 5. 渲染
 

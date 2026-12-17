@@ -1,0 +1,3 @@
+# news-video-production Python dependencies
+# 除 make_preflight_sheet.py 使用 Pillow 外，其余脚本均为 Python 标准库。
+Pillow>=10.0.0

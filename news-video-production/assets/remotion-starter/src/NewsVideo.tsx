@@ -2,13 +2,14 @@ import {
   AbsoluteFill,
   Audio,
   Img,
+  OffthreadVideo,
   Sequence,
-  Video,
   interpolate,
   staticFile,
   useCurrentFrame,
 } from "remotion";
-import type { NewsVideoProps, Shot } from "./types";
+import type { Clip, NewsVideoProps, Shot } from "./types";
+import { FONT_STACK, loadNewsFonts } from "./fonts";
 import { FONT_STACK, loadNewsFonts } from "./fonts";
 
 const DEFAULT_SHOT_FRAMES = 90;
@@ -85,6 +86,28 @@ const InfoCard = ({ shot }: { shot: Shot }) => (
   </div>
 );
 
+const DEFAULT_CLIP_FRAMES = 45;
+
+/** 段内素材铺满 90 帧：显式 frames 优先，其余平分，最后一条吃余数 */
+const layoutClips = (shot: Shot): { clip: Clip; start: number; dur: number }[] => {
+  const clips: Clip[] = shot.clips?.length
+    ? shot.clips
+    : [{ src: shot.src ?? "", kind: shot.kind ?? "image" }];
+  const fixed = clips.reduce((sum, c) => sum + (c.frames ?? 0), 0);
+  const autoCount = clips.filter((c) => !c.frames).length;
+  const autoFrames = autoCount
+    ? Math.max(1, Math.round((DEFAULT_SHOT_FRAMES - fixed) / autoCount))
+    : DEFAULT_CLIP_FRAMES;
+
+  let cursor = 0;
+  return clips.map((clip, i) => {
+    const dur = clip.frames ?? (i === clips.length - 1 ? DEFAULT_SHOT_FRAMES - cursor : autoFrames);
+    const item = { clip, start: cursor, dur: Math.max(1, dur) };
+    cursor += item.dur;
+    return item;
+  });
+};
+
 const ShotLayer = ({ shot }: { shot: Shot }) => {
   const frame = useCurrentFrame();
   const opacity = shot.enter === "fade"
@@ -99,22 +122,25 @@ const ShotLayer = ({ shot }: { shot: Shot }) => {
         extrapolateRight: "clamp",
       })
     : 1;
+  const style = {
+    width: "100%",
+    height: "100%",
+    objectFit: "cover" as const,
+    transform: `scale(${scale})`,
+  };
 
   return (
     <AbsoluteFill style={{ opacity }}>
-      {shot.kind === "video" ? (
-        <Video
-          src={staticFile(shot.src)}
-          startFrom={shot.startFrom ?? 0}
-          muted
-          style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${scale})` }}
-        />
-      ) : (
-        <Img
-          src={staticFile(shot.src)}
-          style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${scale})` }}
-        />
-      )}
+      {layoutClips(shot).map(({ clip, start, dur }, i) => (
+        <Sequence key={i} from={start} durationInFrames={dur}>
+          {clip.kind === "video" ? (
+            // 不带 startFrom：素材已在 ffmpeg 阶段裁好入点，从第 0 帧播放
+            <OffthreadVideo src={staticFile(clip.src)} muted style={style} />
+          ) : (
+            <Img src={staticFile(clip.src)} style={style} />
+          )}
+        </Sequence>
+      ))}
       <AbsoluteFill
         style={{
           background:

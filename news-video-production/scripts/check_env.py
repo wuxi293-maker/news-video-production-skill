@@ -110,6 +110,30 @@ def main():
                 pass
 
     try:
+        import PIL
+        from PIL import Image, ImageDraw, ImageFont  # noqa: F401
+        checks["python_pillow"] = {"found": True, "version": PIL.__version__}
+    except Exception as exc:
+        checks["python_pillow"] = {"found": False, "error": str(exc)}
+        warnings.append(
+            "Pillow not installed; run `python3 -m pip install -r requirements.txt` for make_preflight_sheet.py."
+        )
+
+    optional_tools = {
+        "lark_cli": ["lark-cli"],
+        "douyin_fetch": ["douyin-fetch"],
+        "yt_dlp": ["yt-dlp"],
+    }
+    checks["plugins_and_tools"] = {}
+    for key, candidates in optional_tools.items():
+        name, path = first_on_path(candidates)
+        checks["plugins_and_tools"][key] = {"found": bool(path), "path": path}
+        if not path:
+            warnings.append(
+                f"Optional tool {candidates[0]} not found; see plugins/README.md for fallback."
+            )
+
+    try:
         free = shutil.disk_usage(".").free / (1024**3)
         checks["disk_free_gb"] = round(free, 2)
         if free < 2:

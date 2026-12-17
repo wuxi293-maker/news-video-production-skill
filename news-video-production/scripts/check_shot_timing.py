@@ -4,9 +4,14 @@
 Usage:
     python3 scripts/check_shot_timing.py final.mp4 --shots 6
     python3 scripts/check_shot_timing.py final.mp4 --shots 6 --threshold 0.06
+    python3 scripts/check_shot_timing.py final.mp4 --shots 6 --allow-inner-cuts   # N08
 
 For a 6-shot / 18s news video, expected cuts are 3, 6, 9, 12, 15 seconds.
 Exit 0 = all expected cuts found, no extra cuts.
+
+--allow-inner-cuts（仅 N08 及明确允许段内快切的模板）：
+    段边界仍必须落在 3/6/9…；段内允许额外切点，但每镜 ≥ --min-shot 秒，
+    且每段额外切点 ≤ --max-inner 个。默认关闭，其他模板行为不变。
 """
 import argparse
 import json
@@ -46,6 +51,9 @@ def main():
     p.add_argument("--shots", type=int, required=True, help="number of news segments / shots")
     p.add_argument("--threshold", type=float, default=0.03, help="ffmpeg scene threshold; raise if motion triggers false cuts")
     p.add_argument("--tolerance", type=float, default=0.15, help="allowed seconds around 3s cut")
+    p.add_argument("--allow-inner-cuts", action="store_true", help="N08 only: allow 1-2 extra cuts inside a 3s segment")
+    p.add_argument("--min-shot", type=float, default=0.4, help="with --allow-inner-cuts: minimum shot length in seconds")
+    p.add_argument("--max-inner", type=int, default=2, help="with --allow-inner-cuts: max extra cuts per segment")
     args = p.parse_args()
 
     if args.shots < 1:
@@ -65,7 +73,35 @@ def main():
             missing.append(e)
 
     extra = [t for t in detected if all(abs(t - e) > args.tolerance for e in expected)]
-    ok = not missing and not extra
+
+    inner_report = None
+    if args.allow_inner_cuts:
+        import subprocess as _sp
+        dur = float(_sp.check_output([
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=nw=1:nk=1", args.video], text=True).strip())
+        cuts = [0.0] + sorted(detected) + [dur]
+        too_short = [
+            {"start": round(a, 3), "end": round(b, 3), "len": round(b - a, 3)}
+            for a, b in zip(cuts, cuts[1:]) if (b - a) < args.min_shot - 1e-6
+        ]
+        per_seg = {}
+        for t in extra:
+            seg = int(t // 3.0) + 1
+            per_seg[seg] = per_seg.get(seg, 0) + 1
+        too_many = {k: v for k, v in per_seg.items() if v > args.max_inner}
+        inner_report = {
+            "allowed": True,
+            "minShot": args.min_shot,
+            "maxInnerPerSegment": args.max_inner,
+            "innerCuts": extra,
+            "innerPerSegment": per_seg,
+            "tooShortShots": too_short,
+            "tooManyInner": too_many,
+        }
+        ok = not missing and not too_short and not too_many
+    else:
+        ok = not missing and not extra
 
     result = {
         "ok": ok,
@@ -77,6 +113,7 @@ def main():
         "matched": matched,
         "missing": missing,
         "extra": extra,
+        "innerCuts": inner_report,
         "threshold": args.threshold,
         "tolerance": args.tolerance,
     }

@@ -1,0 +1,191 @@
+{
+ "schema": 1,
+ "updated": "2026-12-17",
+ "note": "安全区唯一真源。模板 spec 写坐标，本文件写判定阈值；safe_area_check.py --template N0x 与 check_safe_area_spec.py 都读这里，不再靠记忆在 general / n05 之间手选。",
+ "canvas": {
+  "width": 1080,
+  "height": 1920
+ },
+ "global": {
+  "title_top_min": 240,
+  "card_bottom_max": 1620,
+  "text_left_min": 56,
+  "text_right_max": 960,
+  "cover": {
+   "size": "1080x1440",
+   "title_top_min": 240
+  }
+ },
+ "templates": {
+  "N01": {
+   "title_top_min": 240,
+   "card_bottom_max": 1620,
+   "text_left_min": 56,
+   "text_right_max": 960,
+   "override": false,
+   "note": "样片数据列右界 998 已收到 960；卡底统一 1620。"
+  },
+  "N02": {
+   "title_top_min": 240,
+   "card_bottom_max": 1620,
+   "text_left_min": 56,
+   "text_right_max": 960,
+   "override": false,
+   "note": "1.2 资讯板下移 top1358/H262/卡底1620，卡内文字水平+垂直居中；标题 top240（1.1 A 方案）不变。"
+  },
+  "N03": {
+   "title_top_min": 240,
+   "card_bottom_max": 1620,
+   "text_left_min": 56,
+   "text_right_max": 960,
+   "override": false,
+   "note": "1.1：主标题 230→240，卡底 1740→1620；右上 logo 卡可到 1010，关键文字仍 ≤960。"
+  },
+  "N04": {
+   "title_top_min": 240,
+   "card_bottom_max": 1560,
+   "text_left_min": 56,
+   "text_right_max": 960,
+   "override": false,
+   "note": "1.1：标题牌 112→240、副标题 282→376、主画面 460×860→560×760；卡底 1560，比 1620 更紧，按 1560 判定。"
+  },
+  "N05": {
+   "title_top_min": 160,
+   "card_bottom_max": 1720,
+   "text_left_min": 56,
+   "text_right_max": 960,
+   "override": true,
+   "override_scope": "仅 N05 1.1 及其派生条（02 系列）；不进入全局 240/300，不回溯其他模板。",
+   "note": "1.1：顶部 240→160、底部 300→200，底卡 968×260 / top1460 / 卡底1720；白字右界实测 947。"
+  },
+  "N06": {
+   "title_top_min": 240,
+   "card_bottom_max": 1618,
+   "text_left_min": 56,
+   "text_right_max": 960,
+   "override": false,
+   "note": "底卡 top1440 高 178，卡底 1618；按 1618 判定。"
+  },
+  "N07": {
+   "title_top_min": 240,
+   "card_bottom_max": 1620,
+   "text_left_min": 56,
+   "text_right_max": 960,
+   "override": false,
+   "note": "无底卡，两行字幕底边 1620；主素材带 1080×810 / top620 为硬边，不参与文字安全区。"
+  },
+  "N08": {
+   "title_top_min": 160,
+   "card_bottom_max": 1620,
+   "text_left_min": 56,
+   "text_right_max": 960,
+   "override": true,
+   "override_scope": "仅 N08 及其派生条；标题 160 只为本模板，不进入全局 240，不回溯其他模板。",
+   "note": "白字黑描边标题 top160；满宽素材带不参与文字安全区；白卡卡底 1620、bottom 300；文字 56–960。"
+  },
+  "N09": {
+   "title_top_min": 240,
+   "card_bottom_max": 1620,
+   "text_left_min": 56,
+   "text_right_max": 960,
+   "override": false,
+   "note": "白底红字标题块 top240；素材带 top578；白卡卡底1620；文字 56–960；无 override。"
+  },
+  "N10": {
+   "title_top_min": 240,
+   "card_bottom_max": 1620,
+   "text_left_min": 56,
+   "text_right_max": 960,
+   "override": false,
+   "note": "白底红字衬线标题块 top240；素材带 top580；白卡卡底1620；文字 56–960；无 override。"
+  },
+  "N11": {
+   "title_top_min": 240,
+   "card_bottom_max": 1620,
+   "text_left_min": 56,
+   "text_right_max": 960,
+   "override": false,
+   "note": "裸字双行标题 top240；素材带 top572；深青绿玻璃底卡卡底1590（按1620阈值判定）；文字 56–960；无 override。"
+  },
+  "N12": {
+   "title_top_min": 240,
+   "card_bottom_max": 1620,
+   "text_left_min": 56,
+   "text_right_max": 960,
+   "override": false,
+   "note": "深紫斜角标题牌 top240 h224；素材带 top586；深紫玻璃底卡卡底1590（按1620阈值判定）；文字 56–960；无 override。"
+  },
+  "N13": {
+   "title_top_min": 240,
+   "card_bottom_max": 1620,
+   "text_left_min": 56,
+   "text_right_max": 960,
+   "override": false,
+   "note": "赤陶朱砂纸卡双框：标题卡top240；素材带top566；米白红框底卡卡底1620；文字56–960；无override。"
+  }
+ },
+ "drift_tokens": {
+  "N01": [
+   "top 240",
+   "1620",
+   "960"
+  ],
+  "N02": [
+   "top 240",
+   "1620",
+   "960"
+  ],
+  "N03": [
+   "top 240",
+   "1620",
+   "960"
+  ],
+  "N04": [
+   "top 240",
+   "1560"
+  ],
+  "N05": [
+   "top 160",
+   "1720",
+   "200"
+  ],
+  "N06": [
+   "top 240",
+   "1618"
+  ],
+  "N07": [
+   "top 240",
+   "1620"
+  ],
+  "N08": [
+   "top 160",
+   "1620",
+   "960"
+  ],
+  "N09": [
+   "top 240",
+   "1620",
+   "960"
+  ],
+  "N10": [
+   "top 240",
+   "1620",
+   "960"
+  ],
+  "N11": [
+   "top 240",
+   "1620",
+   "960"
+  ],
+  "N12": [
+   "top 240",
+   "1620",
+   "960"
+  ],
+  "N13": [
+   "top 240",
+   "1620",
+   "960"
+  ]
+ }
+}
